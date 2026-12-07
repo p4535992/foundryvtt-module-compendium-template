@@ -42,7 +42,7 @@ D&D5e separates actors such as monsters from items. PF2e also separates packs by
 }
 ```
 
-For a module designed exclusively for D&D5e, add `"relationships": { "systems": [{ "id": "dnd5e", "type": "system" }] }` to the base manifest, preserving any other relationships. For a PF2e product use `pf2e` and export actors or items created in a PF2e world. Subtypes and system data differ.
+For a module designed exclusively for D&D5e, set `relationships.systems` to `[{ "id": "dnd5e", "type": "system" }]` in the base manifest and keep the Scene Packer entry in `relationships.requires`. For a PF2e product use `pf2e` and export actors or items created in a PF2e world. Subtypes and system data differ.
 
 [D&D5e system manifest](https://github.com/foundryvtt/dnd5e/blob/6.2.x/system.json) · [PF2e system manifest](https://github.com/foundryvtt/pf2e/blob/v14-dev/system.pf2e.json)
 
@@ -75,7 +75,7 @@ To browse the installed media in **Moulinette Media Search**, open the local col
 
 ## Use Scene Packer with individual scenes
 
-Install and enable **Library: Scene Packer** alongside the adventure build when authoring scenes with external references. The integration registers on the GM-only `scenePackerReady` hook. It supplies the module ID, title and journal pack names to `ScenePacker.Initialise` and disables the automatic import prompt. The native Adventure importer works with Scene Packer disabled.
+Both profiles require **Library: Scene Packer** version **2.8.13 or later**. Install it in Foundry and enable it in the authoring world and the destination world. Use the adventure profile for the scene-packing steps below. Its integration registers on the GM-only `scenePackerReady` hook, supplies the module ID, title and journal pack names to `ScenePacker.Initialise`, and disables the automatic import prompt.
 
 1. In the authoring world, prepare a scene with its linked documents. Export those documents to the module's packs. When adding actors, declare the matching system-specific Actor pack first.
 2. Enable the scene context menu in Scene Packer's settings, then use its **Pack Scene** action for the world scene and select your module when prompted. Export the packed scene to the module's Scene pack, keeping its ID and Scene Packer flags. Consult the library's bundled journals for the detailed authoring steps in your installed version.
@@ -88,9 +88,9 @@ Install and enable **Library: Scene Packer** alongside the adventure build when 
 
 | In a fresh Foundry 14 world | Expected result |
 | --- | --- |
-| Compendium profile, Scene Packer disabled | Both reference packs open. A player can read the handout. The GM can import the standalone scene. |
-| Adventure profile, Scene Packer disabled | The native importer creates the journal and scene. The map note opens the correct journal page. |
-| Adventure profile, Scene Packer enabled | The native importer still works. As GM, inspect `ScenePacker.instances["foundryvtt-module-compendium-template"]` in the console, substituting your module ID after renaming. The registered instance is present. |
+| Compendium profile, Scene Packer enabled | Both reference packs open. A player can read the handout. The GM can import the standalone scene. |
+| Adventure profile, Scene Packer enabled | The native importer creates the journal and scene. The map note opens the correct journal page. |
+| Adventure profile, GM registration | As GM, inspect `ScenePacker.instances["foundryvtt-module-compendium-template"]` in the console, substituting your module ID after renaming. The registered instance is present. |
 | Published module | Install from the generated manifest in a clean Foundry data directory. Verify the intended packs, links, media and player access. |
 
 The automated tests compile and extract real LevelDB packs, read the release archives and exercise hook registration with a simulated GM. The table covers checks that require the Foundry client.

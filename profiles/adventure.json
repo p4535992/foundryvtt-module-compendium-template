@@ -1,5 +1,5 @@
 {
-  "description": "A system-neutral adventure with a native Foundry importer and optional Scene Packer tools.",
+  "description": "A system-neutral adventure with a native Foundry importer and Scene Packer integration.",
   "packs": [
     {
       "name": "adventures",
@@ -26,16 +26,5 @@
   "esmodules": [
     "scene-packer.js"
   ],
-  "relationships": {
-    "recommends": [
-      {
-        "id": "scene-packer",
-        "type": "module",
-        "compatibility": {
-          "minimum": "2.8.13"
-        }
-      }
-    ]
-  },
   "quickstart": {}
 }

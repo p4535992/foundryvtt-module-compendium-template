@@ -5,14 +5,20 @@ Use this template to publish a content library or an importable adventure for Fo
 | Profile | Build command | Installed content |
 | --- | --- | --- |
 | Compendium | `npm run build` | **Handouts** and **Locations**. Players can read the handouts. The location pack is GM-facing. This profile loads no module scripts. |
-| Adventure | `npm run build:adventure` | The same two packs plus **Adventures**. Foundry can import the example as a group of linked documents and offer it during world creation. Scene Packer is optional. |
+| Adventure | `npm run build:adventure` | The same two packs plus **Adventures**. Foundry can import the example as a group of linked documents and offer it during world creation. |
+
+## Required Foundry module
+
+Both profiles require **Library: Scene Packer** (`scene-packer`, version **2.8.13 or later**). Install it from **Setup → Add-on Modules → Install Module**, then enable it with your content module in the world's **Manage Modules** dialog. The shared requirement is declared in `src/module.json` under `relationships.requires` and is included in both release manifests. [Scene Packer package](https://foundryvtt.com/packages/scene-packer/)
+
+In the adventure profile, the GM can use **Pack Scene** to prepare a scene with linked journals, actors or playlists, and **Asset Report** to check its media paths before distribution. The template registers the adventure module and its journal packs when Scene Packer signals it is ready. Both profiles can distribute their assets using the Moulinette folder layout. Installing Moulinette Media Search is optional. [Scene Packer authoring steps](wiki/authoring.md#use-scene-packer-with-individual-scenes)
 
 ## Build and open the sample
 
 1. Install Node.js 24.14.1 or later in the 24.x line. From the repository directory, run `npm ci`.
 2. Run the build command for your profile. The compendium output is `dist/<module-id>/`. The adventure output is `dist/adventure/<module-id>/`.
 3. With Foundry stopped, copy that output folder to `Data/modules/<module-id>/` in your Foundry user data directory. For a development link, copy `foundryconfig.example.json` to `foundryconfig.json`, set the absolute `dataPath` and run `npm run link` or `npm run link -- --profile adventure`. Install one profile at a time because they share the same module ID.
-4. Open a test world as GM, enable **Foundry VTT Content Template** in **Manage Modules**, then open **Compendium Packs**.
+4. Open a test world as GM, enable **Library: Scene Packer** and **Foundry VTT Content Template** in **Manage Modules**, then open **Compendium Packs**.
 5. For the adventure profile, open **Adventures → The Last Crossing → Import Adventure**. Open the imported scene **The Lantern Landing** and double-click its map note. It opens the **Last crossing** page of **The Ferryman’s Log**. Re-importing an adventure can replace world documents with matching IDs.
 
 ## Which identifier belongs where?

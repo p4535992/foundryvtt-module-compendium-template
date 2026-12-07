@@ -48,5 +48,16 @@
   ],
   "url": "https://github.com/p4535992/foundryvtt-module-compendium-template",
   "license": "LICENSE",
-  "readme": "https://github.com/p4535992/foundryvtt-module-compendium-template/blob/main/README.md"
+  "readme": "https://github.com/p4535992/foundryvtt-module-compendium-template/blob/main/README.md",
+  "relationships": {
+    "requires": [
+      {
+        "id": "scene-packer",
+        "type": "module",
+        "compatibility": {
+          "minimum": "2.8.13"
+        }
+      }
+    ]
+  }
 }

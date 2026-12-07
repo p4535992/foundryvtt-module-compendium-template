@@ -40,7 +40,11 @@ for (const profile of ["compendium", "adventure"]) {
     const files = decodeZip(await fs.readFile(path.join(release, "module.zip")));
     const get = (name) => files.get(manifest.id + "/" + name);
     assert.deepEqual(get("module.json"), await fs.readFile(path.join(release, "module.json")));
-    assert.equal(JSON.parse(get("module.json")).download, `${manifest.url}/releases/download/${manifest.version}/module.zip`);
+    const packaged = JSON.parse(get("module.json"));
+    assert.equal(packaged.download, `${manifest.url}/releases/download/${manifest.version}/module.zip`);
+    const dependency = packaged.relationships.requires.find((entry) => entry.id === "scene-packer");
+    assert.deepEqual(dependency, { id: "scene-packer", type: "module", compatibility: { minimum: "2.8.13" } });
+    assert.ok(!packaged.relationships.recommends?.some((entry) => entry.id === "scene-packer"));
     assert.ok(get("LICENSE"));
     assert.deepEqual(get(mapPath), map);
     assert.deepEqual(get(soundPath), sound);
@@ -49,14 +53,7 @@ for (const profile of ["compendium", "adventure"]) {
       ? ["journals", "scenes", "adventures"] : ["journals", "scenes"]);
     assert.deepEqual(manifest.packFolders.flatMap((f) => f.packs).sort(), manifest.packs.map((p) => p.name).sort());
     assert.equal(get("scene-packer.js") !== undefined, profile === "adventure");
-    if (profile === "compendium") {
-      assert.equal(manifest.esmodules, undefined);
-      assert.equal(manifest.relationships, undefined);
-    } else {
-      assert.deepEqual(manifest.esmodules, ["scene-packer.js"]);
-      assert.equal(manifest.relationships.recommends[0].id, "scene-packer");
-      assert.equal(manifest.relationships.requires, undefined);
-    }
+    assert.deepEqual(packaged.esmodules, profile === "adventure" ? ["scene-packer.js"] : undefined);
     const installed = path.join(projectRoot, "installed");
     for (const [file, contents] of files) {
       assert.ok(file.startsWith(manifest.id + "/"));
