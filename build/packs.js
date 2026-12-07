@@ -18,6 +18,8 @@ import { prepareModuleDirectory } from "./clean.js";
 export function getPackJobs({ projectRoot = PROJECT_ROOT, outRoot = "dist", pack, manifest = readManifest(projectRoot) } = {}) {
   const seen = new Set();
   const seenPaths = new Set();
+  const systems = manifest.relationships?.systems ?? [];
+  const defaultSystem = systems.length === 1 ? systems[0].id : "generic";
   const jobs = (manifest.packs ?? []).map((pack) => {
     if (!/^[a-z0-9][a-z0-9_-]*$/.test(pack.name ?? "") || seen.has(pack.name)) {
       throw new Error(`Invalid or duplicate pack name: ${pack.name}`);
@@ -31,6 +33,7 @@ export function getPackJobs({ projectRoot = PROJECT_ROOT, outRoot = "dist", pack
     return {
       name: pack.name,
       type: pack.type,
+      systemId: pack.system || defaultSystem,
       source: path.join(projectRoot, "packs-src", pack.name),
       destination: path.join(getModuleDirectory(outRoot, projectRoot), ...pack.path.split("/")),
     };
@@ -53,15 +56,18 @@ function slug(value) {
 }
 
 /** Use the actual document type, including Folder entries inside a pack. */
-function sourceNamer(moduleId, packType) {
+function sourceNamer(moduleId, systemId, packType) {
+  if (typeof systemId !== "string" || !/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(systemId)) {
+    throw new Error("Cannot use the declared system ID in a compendium filename: " + systemId);
+  }
   const used = new Set();
   return (doc, { documentType }) => {
-    const prefix = moduleId + "-" + slug(documentType ?? packType) + "-";
+    const prefix = [moduleId, systemId, slug(documentType ?? packType)].join("-") + "-";
     const id = encodeURIComponent(doc._id);
     const title = slug(doc.name ?? "") || "document";
     function filename(suffix) {
       const room = 255 - Buffer.byteLength(prefix + suffix + ".json");
-      if (room < 1) throw new Error("The module and document IDs are too long for a portable filename.");
+      if (room < 1) throw new Error("The filename prefix and document ID are too long for a portable filename.");
       return prefix + title.slice(0, room).replace(/-+$/u, "") + suffix + ".json";
     }
     let name = filename("-" + id);
@@ -119,7 +125,7 @@ export async function runPacks({
           clean: true,
           omitVolatile: true,
           log: true,
-          transformName: sourceNamer(manifest.id, job.type),
+          transformName: sourceNamer(manifest.id, job.systemId, job.type),
         });
       }
     } catch (error) {

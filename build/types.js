@@ -1,5 +1,5 @@
 /** @typedef {{dataPath?: string}} FoundryConfig */
-/** @typedef {{id: string, title: string, version: string, packs: {name: string, path: string, type: string}[]}} Manifest */
+/** @typedef {{id: string, title: string, version: string, packs: {name: string, path: string, type: string, system?: string | null}[], relationships?: {systems?: {id: string}[]}}} Manifest */
 /** @typedef {Map<string, Buffer>} PackageFiles */
 /** @typedef {(doc: {_id: string, name?: string}, context: {documentType?: string}) => string} DocumentFilename */
 /** @callback PackOperation
