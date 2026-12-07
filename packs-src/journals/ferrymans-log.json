@@ -1,0 +1,17 @@
+{
+  "_id": "LjCrossingLog001",
+  "name": "The Ferryman’s Log",
+  "pages": [
+    {
+      "_id": "LpCrossingLog001",
+      "name": "Last crossing",
+      "type": "text",
+      "text": {
+        "format": 1,
+        "content": "<p>The final entry gives a time, but no passenger name. A pressed reed marks the page. Three small cuts in its stem match the notches on the ferry bell.</p>"
+      },
+      "_key": "!journal.pages!LjCrossingLog001.LpCrossingLog001"
+    }
+  ],
+  "_key": "!journal!LjCrossingLog001"
+}

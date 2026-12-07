@@ -1,0 +1,23 @@
+{
+  "name": "foundryvtt-module-compendium-template",
+  "version": "14.0.0",
+  "description": "Foundry VTT compendium and adventure module starter.",
+  "private": true,
+  "type": "module",
+  "license": "SEE LICENSE IN LICENSE",
+  "engines": {
+    "node": ">=24.14.1 <25"
+  },
+  "scripts": {
+    "build": "node build/content.js build",
+    "build:adventure": "node build/content.js build --profile adventure",
+    "pack": "node build/content.js pack",
+    "unpack": "node build/content.js unpack",
+    "link": "node build/content.js link",
+    "release:prepare": "node build/content.js release",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@foundryvtt/foundryvtt-cli": "3.0.5"
+  }
+}

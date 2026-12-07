@@ -1,0 +1,68 @@
+{
+  "_id": "LaCrossingAdv001",
+  "_key": "!adventures!LaCrossingAdv001",
+  "name": "The Last Crossing",
+  "caption": "A missing boat at the edge of the marsh",
+  "description": "<p>The ferry has returned without its ferryman. Show the players the log, then take them to the landing. Ringing the bell three times brings the ferryman through the mist. Decide together what he asks in return.</p>",
+  "scenes": [
+    {
+      "_id": "LsCrossingMap001",
+      "name": "The Lantern Landing",
+      "width": 1600,
+      "height": 1000,
+      "grid": {
+        "type": 1,
+        "size": 100,
+        "distance": 5,
+        "units": "ft"
+      },
+      "initialLevel": "LlCrossingLvl001",
+      "levels": [
+        {
+          "_id": "LlCrossingLvl001",
+          "name": "Landing",
+          "elevation": {
+            "bottom": 0,
+            "top": 10
+          }
+        }
+      ],
+      "navigation": false,
+      "journal": "LjCrossingLog001",
+      "journalEntryPage": "LpCrossingLog001",
+      "notes": [
+        {
+          "_id": "LnCrossingPin001",
+          "entryId": "LjCrossingLog001",
+          "pageId": "LpCrossingLog001",
+          "x": 800,
+          "y": 500,
+          "text": "The Ferryman’s Log",
+          "levels": [
+            "LlCrossingLvl001"
+          ],
+          "texture": {
+            "src": "icons/svg/book.svg"
+          }
+        }
+      ]
+    }
+  ],
+  "journal": [
+    {
+      "_id": "LjCrossingLog001",
+      "name": "The Ferryman’s Log",
+      "pages": [
+        {
+          "_id": "LpCrossingLog001",
+          "name": "Last crossing",
+          "type": "text",
+          "text": {
+            "format": 1,
+            "content": "<p>The final entry gives a time, but no passenger name. A pressed reed marks the page. Three small cuts in its stem match the notches on the ferry bell.</p>"
+          }
+        }
+      ]
+    }
+  ]
+}

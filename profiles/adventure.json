@@ -1,0 +1,41 @@
+{
+  "description": "A system-neutral adventure with a native Foundry importer and optional Scene Packer tools.",
+  "packs": [
+    {
+      "name": "adventures",
+      "label": "The Lantern Crossing Adventures",
+      "path": "packs/adventures",
+      "type": "Adventure",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      }
+    }
+  ],
+  "packFolders": [
+    {
+      "name": "The Lantern Crossing",
+      "sorting": "a",
+      "packs": [
+        "adventures",
+        "journals",
+        "scenes"
+      ]
+    }
+  ],
+  "esmodules": [
+    "scene-packer.js"
+  ],
+  "relationships": {
+    "recommends": [
+      {
+        "id": "scene-packer",
+        "type": "module",
+        "compatibility": {
+          "minimum": "2.8.13"
+        }
+      }
+    ]
+  },
+  "quickstart": {}
+}
