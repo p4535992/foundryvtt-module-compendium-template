@@ -40,7 +40,10 @@ export async function buildContent({ projectRoot = PROJECT_ROOT, outRoot, manife
   for (const entry of await fs.readdir(src, { withFileTypes: true })) {
     if (entry.name === "module.json" || entry.name === "packs") continue;
     if (entry.name === "scene-packer.js" && !manifest.esmodules?.includes(entry.name)) continue;
-    await fs.cp(path.join(src, entry.name), path.join(target, entry.name), { recursive: true });
+    await fs.cp(path.join(src, entry.name), path.join(target, entry.name), {
+      recursive: true,
+      filter: (source) => path.basename(source) !== ".gitkeep",
+    });
   }
   await fs.copyFile(path.join(projectRoot, "LICENSE"), path.join(target, "LICENSE"));
   await fs.writeFile(path.join(target, "module.json"), JSON.stringify(manifest, null, 2) + "\n");

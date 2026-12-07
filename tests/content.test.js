@@ -30,12 +30,17 @@ for (const profile of ["compendium", "adventure"]) {
   test(profile + " release includes usable databases and the exact installation manifest", async (t) => {
     const projectRoot = await fixture(t);
     const manifest = await getProfile(profile, projectRoot);
+    const mapPath = "assets/maps/river-crossing.svg";
+    const map = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"/>');
+    await fs.writeFile(path.join(projectRoot, "src", mapPath), map);
     const release = await releaseContent({ projectRoot, profile, manifest });
     const files = decodeZip(await fs.readFile(path.join(release, "module.zip")));
     const get = (name) => files.get(manifest.id + "/" + name);
     assert.deepEqual(get("module.json"), await fs.readFile(path.join(release, "module.json")));
     assert.match(JSON.parse(get("module.json")).download, /\/14\.0\.0\/module\.zip$/);
     assert.ok(get("LICENSE"));
+    assert.deepEqual(get(mapPath), map);
+    assert.ok([...files.keys()].every((key) => !key.endsWith("/.gitkeep")));
     assert.deepEqual(manifest.packs.map((p) => p.name), profile === "adventure"
       ? ["journals", "scenes", "adventures"] : ["journals", "scenes"]);
     assert.deepEqual(manifest.packFolders.flatMap((f) => f.packs).sort(), manifest.packs.map((p) => p.name).sort());

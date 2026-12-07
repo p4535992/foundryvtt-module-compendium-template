@@ -37,6 +37,20 @@ For a module designed exclusively for D&D5e, add `"relationships": { "systems": 
 
 In your authoring world, select an unlocked module pack that matches the document type you want to import. Import content you have permission to distribute, then open the entries in Foundry to check their data, links and media. Close the world and run `npm run unpack -- --pack <name> --force` to save the edited pack as source JSON. Add `--profile adventure` if you are working with the adventure build.
 
+## Organize media
+
+Use the five media folders recommended by Foundry. Choose descriptive lowercase filenames and separate words with hyphens. Keep paths stable after linking files from a scene, journal or compendium entry. [Foundry media guide](https://foundryvtt.com/article/media/)
+
+| Source folder | Contents |
+| --- | --- |
+| `src/assets/artwork/` | Portraits, illustrations and journal handouts |
+| `src/assets/audio/` | Music, ambience and sound effects |
+| `src/assets/maps/` | Scene backgrounds and battle maps |
+| `src/assets/tiles/` | Objects and overlays placed on a scene |
+| `src/assets/tokens/` | Actor token images |
+
+For example, place your sound file at `src/assets/audio/ferry-bell.ogg`, build the module, then select `modules/<your-id>/assets/audio/ferry-bell.ogg` in Foundry. If you import documents from another source, check their media fields for paths that point into the authoring world and select the packaged files before exporting the documents.
+
 ## Build a native adventure
 
 1. Build and install the adventure profile. Put any maps, portraits or audio in `src/assets/`, rebuild and use the installed module asset paths in the authoring world.

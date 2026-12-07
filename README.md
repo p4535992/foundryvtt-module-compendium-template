@@ -22,7 +22,7 @@ Foundry can replace documents with matching IDs when an adventure is imported ag
 - Edit `src/module.json` to set the module ID, title, author, description, GitHub repository URL and README URL. Rename the pack labels and folder names. In `package.json`, set the package name and matching version, then run `npm install --package-lock-only`.
 - For adventure projects, also edit `profiles/adventure.json`. Its packs are appended to the base packs. Its folder list describes the complete adventure sidebar. The Scene Packer entry point derives the module ID and journal pack names at runtime.
 - Keep one Foundry document type per pack. Editable JSON lives in `packs-src/<pack-name>/`. Each manifest pack points to the compiled LevelDB directory `packs/<pack-name>`. Keep pack names and document IDs stable once something links to them.
-- Put media you distribute in `src/assets/`. Select files in Foundry using `modules/<your-id>/assets/…`. Foundry Adventure documents store media paths, while the build copies the media into the package.
+- Put media in `src/assets/` under `artwork/`, `audio/`, `maps/`, `tiles/` or `tokens/`. Both profiles preserve these paths. For example, select a packaged map in Foundry at `modules/<your-id>/assets/maps/river-crossing.webp`. See [media folder conventions](wiki/authoring.md#organize-media).
 - Keep general journals and scenes system-neutral. For actors or items, select a system and author them inside that system. The [authoring guide](wiki/authoring.md) includes a manifest example and the pack round trip.
 
 ## Development commands
