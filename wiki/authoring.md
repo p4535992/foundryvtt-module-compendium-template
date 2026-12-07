@@ -29,9 +29,13 @@ D&D5e separates actors such as monsters from items. PF2e also separates packs by
 }
 ```
 
-For a module designed exclusively for D&D5e, add `"relationships": { "systems": [{ "id": "dnd5e", "type": "system" }] }` to the base manifest, preserving any other relationships. For a PF2e product use `pf2e` and export actors or items created in a PF2e world. Subtypes and system data differ. Plutonium illustrates an optional authoring path for D&D5e: select a destination compendium, import content you have permission to distribute, review the documents and export your pack to source. Users of the finished module can use the native Foundry packs directly.
+For a module designed exclusively for D&D5e, add `"relationships": { "systems": [{ "id": "dnd5e", "type": "system" }] }` to the base manifest, preserving any other relationships. For a PF2e product use `pf2e` and export actors or items created in a PF2e world. Subtypes and system data differ.
 
-[D&D5e system manifest](https://github.com/foundryvtt/dnd5e/blob/6.2.x/system.json) · [PF2e system manifest](https://github.com/foundryvtt/pf2e/blob/v14-dev/system.pf2e.json) · [Plutonium import destinations](https://5e.tools/plutonium.html)
+[D&D5e system manifest](https://github.com/foundryvtt/dnd5e/blob/6.2.x/system.json) · [PF2e system manifest](https://github.com/foundryvtt/pf2e/blob/v14-dev/system.pf2e.json)
+
+## Import content into a pack
+
+In your authoring world, select an unlocked module pack that matches the document type you want to import. Import content you have permission to distribute, then open the entries in Foundry to check their data, links and media. Close the world and run `npm run unpack -- --pack <name> --force` to save the edited pack as source JSON. Add `--profile adventure` if you are working with the adventure build.
 
 ## Build a native adventure
 
