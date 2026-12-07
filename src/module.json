@@ -1,6 +1,6 @@
 {
   "id": "foundryvtt-module-compendium-template",
-  "title": "The Lantern Crossing",
+  "title": "Foundry VTT Content Template",
   "description": "A system-neutral Foundry VTT content starter with original journals and scenes.",
   "version": "14.0.0",
   "compatibility": {
@@ -17,7 +17,7 @@
   "packs": [
     {
       "name": "journals",
-      "label": "Crossing Handouts",
+      "label": "Handouts",
       "path": "packs/journals",
       "type": "JournalEntry",
       "ownership": {
@@ -27,7 +27,7 @@
     },
     {
       "name": "scenes",
-      "label": "Crossing Locations",
+      "label": "Locations",
       "path": "packs/scenes",
       "type": "Scene",
       "ownership": {
@@ -38,7 +38,7 @@
   ],
   "packFolders": [
     {
-      "name": "The Lantern Crossing",
+      "name": "Foundry VTT Content Template",
       "sorting": "a",
       "packs": [
         "journals",

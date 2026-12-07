@@ -3,7 +3,7 @@
   "packs": [
     {
       "name": "adventures",
-      "label": "The Lantern Crossing Adventures",
+      "label": "Adventures",
       "path": "packs/adventures",
       "type": "Adventure",
       "ownership": {
@@ -14,7 +14,7 @@
   ],
   "packFolders": [
     {
-      "name": "The Lantern Crossing",
+      "name": "Foundry VTT Content Template",
       "sorting": "a",
       "packs": [
         "adventures",

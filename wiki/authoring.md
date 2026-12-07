@@ -52,16 +52,16 @@ In your authoring world, select an unlocked module pack that matches the documen
 
 ## Organize media
 
-The template follows Moulinette's documented local-media layout: media family, `custom`, publisher, then pack. The example publisher is `p4535992` and the pack is `lantern-crossing`. Replace those two directory names before linking your own media. The category folders inside each pack are optional. [Moulinette local media layout](https://github.com/SvenWerlen/moulinette-core/blob/main/docs/README.md#how-to-bring-my-assets-and-let-moulinette-manage-them)
+Under each media family, `custom/<module-id>/<collection>/` follows Moulinette's publisher/pack layout. Use the exact `id` in `src/module.json` in the publisher slot. The default collection, `shared`, can serve many scenes, journals and compendiums. A scene's Foundry ID comes from its own top-level `_id`. [Moulinette local media layout](https://github.com/SvenWerlen/moulinette-core/blob/main/docs/README.md#how-to-bring-my-assets-and-let-moulinette-manage-them)
 
-| Source directory under `src/assets/moulinette/` | Starter subfolders |
+| Starter directory under `src/assets/moulinette/` | Category folders |
 | --- | --- |
-| `images/custom/p4535992/lantern-crossing/` | `artwork/`, `maps/`, `tiles/`, `tokens/` |
-| `sounds/custom/p4535992/lantern-crossing/` | `ambience/`, `effects/`, `music/` |
+| `images/custom/foundryvtt-module-compendium-template/shared/` | `artwork/`, `maps/`, `tiles/`, `tokens/` |
+| `sounds/custom/foundryvtt-module-compendium-template/shared/` | `ambience/`, `effects/`, `music/` |
 
-The empty folders contain `.gitkeep` files so they are visible in Git. Add a map such as `images/custom/p4535992/lantern-crossing/maps/river-crossing.webp` or a bell recording such as `sounds/custom/p4535992/lantern-crossing/effects/ferry-bell.ogg`. After building, the installed paths start with `modules/<your-id>/assets/moulinette/`. Both module profiles preserve the path and omit the placeholders from distribution.
+For a fork, rename the module-ID directory under both media families before authoring assets. Place a recording such as `ferry-bell.ogg` in `sounds/custom/<module-id>/shared/effects/`. Build and select `modules/<module-id>/assets/moulinette/sounds/custom/<module-id>/shared/effects/ferry-bell.ogg` in Foundry. Empty categories contain `.gitkeep` files for Git. Both profiles preserve media paths in the installable builds. [Identifier and path examples](../README.md#which-identifier-belongs-where)
 
-To browse the installed media in **Moulinette Media Search**, open the local collection configuration, add each installed publisher/pack folder as a source, give each source a display name, and run the index. The current module lets the GM select local source folders. Building the content module keeps the files under its own installation directory. [Media Search local source configuration](https://github.com/Moulinette-Craft/moulinette-foundryvtt-module/blob/main/src/ts/collections/config/collection-local-index-config-source.ts)
+To browse the installed media in **Moulinette Media Search**, open the local collection configuration, add each installed collection folder as a source, give each source a display name, and run the index. [Media Search local source configuration](https://github.com/Moulinette-Craft/moulinette-foundryvtt-module/blob/main/src/ts/collections/config/collection-local-index-config-source.ts)
 
 ## Build a native adventure
 

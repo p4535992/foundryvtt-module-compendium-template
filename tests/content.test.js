@@ -30,8 +30,8 @@ for (const profile of ["compendium", "adventure"]) {
   test(profile + " release includes usable databases and the exact installation manifest", async (t) => {
     const projectRoot = await fixture(t);
     const manifest = await getProfile(profile, projectRoot);
-    const mapPath = "assets/moulinette/images/custom/p4535992/lantern-crossing/maps/river-crossing.svg";
-    const soundPath = "assets/moulinette/sounds/custom/p4535992/lantern-crossing/effects/ferry-bell.ogg";
+    const mapPath = `assets/moulinette/images/custom/${manifest.id}/shared/maps/river-crossing.svg`;
+    const soundPath = `assets/moulinette/sounds/custom/${manifest.id}/shared/effects/ferry-bell.ogg`;
     const sound = Buffer.from([0x4f, 0x67, 0x67, 0x53]);
     await fs.writeFile(path.join(projectRoot, "src", soundPath), sound);
     const map = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"/>');
@@ -40,7 +40,7 @@ for (const profile of ["compendium", "adventure"]) {
     const files = decodeZip(await fs.readFile(path.join(release, "module.zip")));
     const get = (name) => files.get(manifest.id + "/" + name);
     assert.deepEqual(get("module.json"), await fs.readFile(path.join(release, "module.json")));
-    assert.match(JSON.parse(get("module.json")).download, /\/14\.0\.0\/module\.zip$/);
+    assert.equal(JSON.parse(get("module.json")).download, `${manifest.url}/releases/download/${manifest.version}/module.zip`);
     assert.ok(get("LICENSE"));
     assert.deepEqual(get(mapPath), map);
     assert.deepEqual(get(soundPath), sound);
