@@ -14,6 +14,18 @@ The standalone sample scene is an empty landing that can be reused in any world.
 4. To compile edited JSON, run `npm run pack -- --pack <name> --force`. Packing replaces the selected development pack from source. Unpacking replaces its source from the development pack. Omitting `--pack` processes every pack in the selected profile.
 5. Preserve each exported `_id` and `_key`, including keys on embedded pages, levels and results. The official CLI uses these keys to write LevelDB records. Use the extracted format as the starting point for your own documents.
 
+### Name compendium JSON files
+
+Use `[MODULE ID]-[TYPE]-[OTHER].json` for each top-level document in `packs-src/<pack-name>/`. The bracketed terms are placeholders.
+
+| Component | How to fill it |
+| --- | --- |
+| `MODULE ID` | Use the exact `id` from `src/module.json`, including its hyphens. |
+| `TYPE` | Use the Foundry document type in lowercase kebab case. For example, `Scene` becomes `scene`, `JournalEntry` becomes `journal-entry`, and `RollTable` becomes `roll-table`. |
+| `OTHER` | Use the document title in lowercase kebab case followed by its stable Foundry `_id`. Two scenes called “The Lantern Landing” can then coexist. |
+
+The starter scene is `foundryvtt-module-compendium-template-scene-the-lantern-landing-LsCrossingMap001.json`. Both profiles apply this convention on `npm run unpack`. A renamed document gets a new filename on export and keeps its ID. A title without an ASCII slug uses `document`. Existing source filenames still compile. Foundry references use the module ID, pack name and document ID, so keep those identifiers stable after publication.
+
 ### Select a game system for mechanical content
 
 D&D5e separates actors such as monsters from items. PF2e also separates packs by document type and groups content by purpose or publication. Both identify the owning system on mechanical packs. Follow that pattern when adding a bestiary or equipment pack. An example entry for `src/module.json` is:
@@ -39,17 +51,16 @@ In your authoring world, select an unlocked module pack that matches the documen
 
 ## Organize media
 
-Use the five media folders recommended by Foundry. Choose descriptive lowercase filenames and separate words with hyphens. Keep paths stable after linking files from a scene, journal or compendium entry. [Foundry media guide](https://foundryvtt.com/article/media/)
+The template follows Moulinette's documented local-media layout: media family, `custom`, publisher, then pack. The example publisher is `p4535992` and the pack is `lantern-crossing`. Replace those two directory names before linking your own media. The category folders inside each pack are optional. [Moulinette local media layout](https://github.com/SvenWerlen/moulinette-core/blob/main/docs/README.md#how-to-bring-my-assets-and-let-moulinette-manage-them)
 
-| Source folder | Contents |
+| Source directory under `src/assets/moulinette/` | Starter subfolders |
 | --- | --- |
-| `src/assets/artwork/` | Portraits, illustrations and journal handouts |
-| `src/assets/audio/` | Music, ambience and sound effects |
-| `src/assets/maps/` | Scene backgrounds and battle maps |
-| `src/assets/tiles/` | Objects and overlays placed on a scene |
-| `src/assets/tokens/` | Actor token images |
+| `images/custom/p4535992/lantern-crossing/` | `artwork/`, `maps/`, `tiles/`, `tokens/` |
+| `sounds/custom/p4535992/lantern-crossing/` | `ambience/`, `effects/`, `music/` |
 
-For example, place your sound file at `src/assets/audio/ferry-bell.ogg`, build the module, then select `modules/<your-id>/assets/audio/ferry-bell.ogg` in Foundry. If you import documents from another source, check their media fields for paths that point into the authoring world and select the packaged files before exporting the documents.
+The empty folders contain `.gitkeep` files so they are visible in Git. Add a map such as `images/custom/p4535992/lantern-crossing/maps/river-crossing.webp` or a bell recording such as `sounds/custom/p4535992/lantern-crossing/effects/ferry-bell.ogg`. After building, the installed paths start with `modules/<your-id>/assets/moulinette/`. Both module profiles preserve the path and omit the placeholders from distribution.
+
+To browse the installed media in **Moulinette Media Search**, open the local collection configuration, add each installed publisher/pack folder as a source, give each source a display name, and run the index. The current module lets the GM select local source folders. Building the content module keeps the files under its own installation directory. [Media Search local source configuration](https://github.com/Moulinette-Craft/moulinette-foundryvtt-module/blob/main/src/ts/collections/config/collection-local-index-config-source.ts)
 
 ## Build a native adventure
 

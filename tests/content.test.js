@@ -30,7 +30,10 @@ for (const profile of ["compendium", "adventure"]) {
   test(profile + " release includes usable databases and the exact installation manifest", async (t) => {
     const projectRoot = await fixture(t);
     const manifest = await getProfile(profile, projectRoot);
-    const mapPath = "assets/maps/river-crossing.svg";
+    const mapPath = "assets/moulinette/images/custom/p4535992/lantern-crossing/maps/river-crossing.svg";
+    const soundPath = "assets/moulinette/sounds/custom/p4535992/lantern-crossing/effects/ferry-bell.ogg";
+    const sound = Buffer.from([0x4f, 0x67, 0x67, 0x53]);
+    await fs.writeFile(path.join(projectRoot, "src", soundPath), sound);
     const map = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"/>');
     await fs.writeFile(path.join(projectRoot, "src", mapPath), map);
     const release = await releaseContent({ projectRoot, profile, manifest });
@@ -40,6 +43,7 @@ for (const profile of ["compendium", "adventure"]) {
     assert.match(JSON.parse(get("module.json")).download, /\/14\.0\.0\/module\.zip$/);
     assert.ok(get("LICENSE"));
     assert.deepEqual(get(mapPath), map);
+    assert.deepEqual(get(soundPath), sound);
     assert.ok([...files.keys()].every((key) => !key.endsWith("/.gitkeep")));
     assert.deepEqual(manifest.packs.map((p) => p.name), profile === "adventure"
       ? ["journals", "scenes", "adventures"] : ["journals", "scenes"]);
@@ -83,7 +87,7 @@ test("development builds preserve local packs and selected pack/unpack works in 
   const manifest = await getProfile("adventure", projectRoot);
   const options = { projectRoot, outRoot: "dist/adventure", manifest };
   await buildContent(options);
-  const input = path.join(projectRoot, "packs-src/journals/ferrymans-log.json");
+  const input = path.join(projectRoot, "packs-src/journals", manifest.id + "-journal-entry-the-ferrymans-log-LjCrossingLog001.json");
   const journal = JSON.parse(await fs.readFile(input, "utf8"));
   journal.name = "Revised log";
   await fs.writeFile(input, JSON.stringify(journal));
@@ -95,9 +99,57 @@ test("development builds preserve local packs and selected pack/unpack works in 
   await runPacks({ ...options, pack: "journals", force: true });
   await runPacks({ ...options, action: "unpack", pack: "journals", force: true });
   const [filename] = await fs.readdir(jobs[0].source);
+  assert.equal(filename, manifest.id + "-journal-entry-revised-log-" + journal._id + ".json");
   const restored = JSON.parse(await fs.readFile(path.join(jobs[0].source, filename), "utf8"));
   assert.equal(restored.name, journal.name);
   assert.equal(restored.pages[0]._id, journal.pages[0]._id);
+});
+
+test("unpack preserves the example filenames, document IDs and links across all packs", async (t) => {
+  const projectRoot = await fixture(t);
+  const manifest = await getProfile("adventure", projectRoot);
+  const options = { projectRoot, outRoot: "dist/adventure", manifest };
+  const jobs = getPackJobs(options);
+  const expected = new Map();
+  for (const job of jobs) expected.set(job.name, await fs.readdir(job.source));
+  await runPacks(options);
+  await runPacks({ ...options, action: "unpack", force: true });
+  for (const job of jobs) assert.deepEqual(await fs.readdir(job.source), expected.get(job.name));
+  await runPacks({ ...options, force: true });
+  const adventure = await unpackOne(jobs.find((job) => job.name === "adventures").destination, path.join(projectRoot, "verify"));
+  assert.equal(adventure.scenes[0].notes[0].pageId, adventure.journal[0].pages[0]._id);
+});
+
+test("export uses the renamed module ID, handles same-name entries and recognizes pack folders", async (t) => {
+  const projectRoot = await fixture(t);
+  const manifestPath = path.join(projectRoot, "src/module.json");
+  const manifest = await getProfile("compendium", projectRoot);
+  manifest.id = "marsh-library";
+  await fs.writeFile(manifestPath, JSON.stringify(manifest));
+  const options = { projectRoot, manifest, pack: "journals" };
+  const [job] = getPackJobs(options);
+  const [original] = await fs.readdir(job.source);
+  await fs.unlink(path.join(job.source, original));
+  const entries = [
+    { _id: "FirstJournal0001", name: "Fée / Ferry" },
+    { _id: "OtherJournal0001", name: "Fée / Ferry" },
+    { _id: "FirstFolder00001", name: "Handouts" },
+    { _id: "ThirdJournal0001", name: "水" },
+    { _id: "firstJournal0001", name: "Fée / Ferry" },
+  ];
+  for (const [i, doc] of entries.entries()) {
+    const collection = i === 2 ? "folders" : "journal";
+    await fs.writeFile(path.join(job.source, i + ".json"), JSON.stringify({ ...doc, _key: "!" + collection + "!" + doc._id }));
+  }
+  await runPacks(options);
+  await runPacks({ ...options, action: "unpack", force: true });
+  assert.deepEqual((await fs.readdir(job.source)).sort(), [
+    "marsh-library-folder-handouts-FirstFolder00001.json",
+    "marsh-library-journal-entry-document-ThirdJournal0001.json",
+    "marsh-library-journal-entry-fee-ferry-FirstJournal0001.json",
+    "marsh-library-journal-entry-fee-ferry-OtherJournal0001.json",
+    "marsh-library-journal-entry-fee-ferry-firstJournal0001~" + Buffer.from("firstJournal0001").toString("hex") + ".json",
+  ]);
 });
 
 test("Scene Packer registers the active module and its journal packs on the GM ready hook", async (t) => {

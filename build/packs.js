@@ -30,6 +30,7 @@ export function getPackJobs({ projectRoot = PROJECT_ROOT, outRoot = "dist", pack
     seenPaths.add(pack.path);
     return {
       name: pack.name,
+      type: pack.type,
       source: path.join(projectRoot, "packs-src", pack.name),
       destination: path.join(getModuleDirectory(outRoot, projectRoot), ...pack.path.split("/")),
     };
@@ -38,6 +39,37 @@ export function getPackJobs({ projectRoot = PROJECT_ROOT, outRoot = "dist", pack
   const selected = jobs.filter((job) => job.name === pack);
   if (selected.length === 0) throw new Error("Unknown declared pack: " + pack);
   return selected;
+}
+
+/** Convert a Foundry type or display name to a portable filename component. */
+function slug(value) {
+  return value.normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .replace(/['’]/gu, "")
+    .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+/** Use the actual document type, including Folder entries inside a pack. */
+function sourceNamer(moduleId, packType) {
+  const used = new Set();
+  return (doc, { documentType }) => {
+    const prefix = moduleId + "-" + slug(documentType ?? packType) + "-";
+    const id = encodeURIComponent(doc._id);
+    const title = slug(doc.name ?? "") || "document";
+    function filename(suffix) {
+      const room = 255 - Buffer.byteLength(prefix + suffix + ".json");
+      if (room < 1) throw new Error("The module and document IDs are too long for a portable filename.");
+      return prefix + title.slice(0, room).replace(/-+$/u, "") + suffix + ".json";
+    }
+    let name = filename("-" + id);
+    // IDs may differ only by case. Keep both files on case-insensitive filesystems.
+    if (used.has(name.toLowerCase())) name = filename("-" + id + "~" + Buffer.from(doc._id).toString("hex"));
+    used.add(name.toLowerCase());
+    return name;
+  };
 }
 
 /**
@@ -83,7 +115,12 @@ export async function runPacks({
         await compilePack(job.source, job.destination, { recursive: true, log: true });
       } else {
         await fs.mkdir(path.dirname(job.source), { recursive: true });
-        await extractPack(job.destination, job.source, { clean: true, omitVolatile: true, log: true });
+        await extractPack(job.destination, job.source, {
+          clean: true,
+          omitVolatile: true,
+          log: true,
+          transformName: sourceNamer(manifest.id, job.type),
+        });
       }
     } catch (error) {
       throw new Error(
