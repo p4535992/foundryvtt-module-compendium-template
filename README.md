@@ -9,10 +9,11 @@ Use this template to publish a content library or an importable adventure for Fo
 
 ## Starter packs
 
-Both profiles build the same 15 packs. Each directory in `packs-src/` uses **`<module-id>-<collection>-<system-id>`**. For a module called `atlas-library`, its D&D5e card deck goes in `packs-src/atlas-library-cards-dnd5e/`. Use the same name in `packs[].name`, `packs[].path` (after `packs/`) and `packFolders[].packs` in the manifest.
+Both profiles build the same 19 packs. Pack IDs follow **`<collection>-<system-id>`**. For example, the shared card pack uses `cards-generic` in `packs[].name` and `packFolders[].packs`, with editable files in `packs-src/cards-generic/` and a compiled database at `packs/cards-generic`. Foundry adds the module namespace to the collection key, such as `atlas-library.cards-generic`.
 
 - **D&D5e and PF2e** each have an empty pack for actors, items, cards, macros, playlists and roll tables. Each pack declares its game system and has a tracked `.gitkeep` in its source directory.
-- **Shared examples** use the suffix `-generic` and omit the manifest’s `system` field. Look for pack names ending in `-journals-generic` for the handout, `-scenes-generic` for the location, or `-adventures-generic` for the importable adventure.
+- **Empty shared packs** are `cards-generic`, `macros-generic`, `playlists-generic` and `tables-generic`. Use them for content that works across game systems.
+- **Shared examples** use the suffix `-generic` and omit the manifest’s `system` field. Open `journals-generic` for the handout, `scenes-generic` for the location, or `adventures-generic` for the importable adventure.
 
 Use the pack’s display label for the text a GM sees in Foundry. [Pack inventory and rename example](packs-src/README.md#rename-and-fill-a-pack)
 
@@ -32,31 +33,40 @@ In the adventure profile, the GM can use **Pack Scene** to prepare a scene with 
 
 ## Where to put media
 
-The template follows Moulinette’s media layout directly under `src/assets/`. The example below uses `atlas-library` as the module ID and `shared` as the collection name.
+Replace `<module-id>` with the `id` in `src/module.json`. The two `custom/` paths follow Moulinette’s publisher and pack layout. This template uses the module ID as publisher and `shared` as the collection. Inside it, choose a folder by how Foundry uses the file.
 
-```mermaid
-flowchart LR
-    assets["src/assets/"] --> images["images/"] & sounds["sounds/"]
-    images --> imageCollection["custom/atlas-library/shared/"]
-    sounds --> soundCollection["custom/atlas-library/shared/"]
-    imageCollection --> artwork["artwork/"] & maps["maps/"] & tiles["tiles/"] & tokens["tokens/"]
-    soundCollection --> ambience["ambience/"] & effects["effects/"] & music["music/"]
+```text
+src/assets/
+|-- images/custom/<module-id>/shared/
+|   |-- actors/    # Portrait on an actor sheet (PC, NPC or creature)
+|   |-- tokens/    # Token image shown on the scene
+|   |-- maps/      # Scene background or battle map
+|   |-- tiles/     # Image placed as a tile, such as a rug or a roof
+|   |-- items/     # Item icons, including equipment and spells
+|   |-- cards/     # Card faces and backs
+|   `-- artwork/   # Journal illustrations, handouts and adventure covers
+`-- sounds/custom/<module-id>/shared/
+    |-- ambience/  # Looping background audio, such as rain
+    |-- effects/   # One-shot sounds, such as a bell
+    `-- music/     # Music tracks
 ```
 
-For example, add a map to `src/assets/images/custom/atlas-library/shared/maps/harbor.webp`. In Foundry, select `modules/atlas-library/assets/images/custom/atlas-library/shared/maps/harbor.webp`. [Media authoring and indexing](wiki/authoring.md#organize-media)
+For example, put a harbor guard’s sheet portrait in `actors/harbor-guard.webp` and its map token in `tokens/harbor-guard.webp`. Set the first on the actor sheet and the second on the actor’s **Prototype Token**. The actor’s JSON belongs in the matching pack, such as `packs-src/actors-pf2e/`.
+
+With the module ID `atlas-library`, the installed token path is `modules/atlas-library/assets/images/custom/atlas-library/shared/tokens/harbor-guard.webp`. [Media authoring and indexing](wiki/authoring.md#organize-media)
 
 ## Which identifier belongs where?
 
-- **Module ID.** Read `id` from `src/module.json`. It names the installed module, the folder below each `custom/` directory, and the prefix of every pack name and source JSON filename.
+- **Module ID.** Read `id` from `src/module.json`. It identifies the installed module, supplies the collection namespace, names the folder below each `custom/` directory and prefixes each source JSON filename.
 - **Media collection.** `shared/` holds files used by any number of scenes or packs. To group another set of media, create a sibling directory beside `shared/`.
-- **Pack name.** Read `packs[].name` from the manifest. For example, `foundryvtt-module-compendium-template-scenes-generic` is the pack displayed as **Locations**.
+- **Pack name.** Read `packs[].name` from the manifest. For example, `scenes-generic` is the pack displayed as **Locations**.
 - **Scene ID.** Read `_id` in the scene JSON. The sample scene **The Lantern Landing** has the ID `LsCrossingMap001`.
 
 ## Start a new module from this repository
 
 1. **Set the identity.** Edit the ID, title, author, description and repository URLs in `src/module.json`. Set the package name in `package.json`, keep its version aligned with the manifest, then run `npm install --package-lock-only`.
 2. **Rename both media roots.** Under both `src/assets/images/custom/` and `src/assets/sounds/custom/`, rename `foundryvtt-module-compendium-template/` to your new module ID. Keep `shared/` for the default collection. If documents already reference media, update their complete paths, including any copies inside Adventure documents. Rebuild and reindex the renamed sources in Moulinette if you use it.
-3. **Configure compendiums.** In `packs-src/`, rename each retained directory with your new module ID. In `src/module.json`, use the new name in `packs[].name`, `packs[].path` and `packFolders[].packs`. Keep the system suffix aligned with the pack’s `system` field. Set labels and ownership for the GM. If existing documents link to a renamed pack, update their compendium UUIDs, including any copies inside Adventure documents.
+3. **Configure compendiums.** Choose the packs for your module. For each one, match its directory in `packs-src/` to its short ID in `packs[].name`, the directory under `packs/` in `packs[].path`, and the sidebar entry in `packFolders[].packs`. Keep the system suffix aligned with the pack’s `system` field. Set labels and ownership for the GM. If existing documents link to a renamed pack, update their compendium UUIDs, including any copies inside Adventure documents.
 4. **Replace the sample content.** Author one top-level Foundry document per source JSON in `packs-src/<pack-name>/`. File names follow `[MODULE ID]-[TYPE]-[SYSTEM ID]-[OTHER].json`. Use `generic` for documents in a pack shared across systems. For the example scene in an `atlas-library` fork, this gives `atlas-library-scene-generic-the-lantern-landing-LsCrossingMap001.json`. Rename the filename prefix when changing the module ID. Preserve an existing document’s `_id`, `_key` and linked IDs when moving it. New documents can be created in Foundry and extracted with `unpack`. [Full filename rules](wiki/authoring.md#name-compendium-json-files)
 5. **Verify the result.** Run `npm run check` to test and compile both profiles in fresh directories. The release checks verify the compiled packs declared by your manifest. Import your build into a fresh Foundry world and open the linked media and documents. [Manual checks](wiki/authoring.md#verify-an-installation)
 
@@ -65,8 +75,8 @@ For example, add a map to `src/assets/images/custom/atlas-library/shared/maps/ha
 | Task | Command |
 | --- | --- |
 | Build or refresh resources | `npm run build` or `npm run build:adventure` |
-| Recompile one pack after editing its source JSON | `npm run pack -- --pack foundryvtt-module-compendium-template-journals-generic --force` |
-| Export an edited adventure to source JSON | `npm run unpack -- --profile adventure --pack foundryvtt-module-compendium-template-adventures-generic --force` |
+| Recompile one pack after editing its source JSON | `npm run pack -- --pack journals-generic --force` |
+| Export an edited adventure to source JSON | `npm run unpack -- --profile adventure --pack adventures-generic --force` |
 | Run CI checks locally | `npm run check` |
 | Run integration tests only | `npm test` |
 | Prepare installable release assets | `npm run release:prepare` or `npm run release:prepare -- --profile adventure` |

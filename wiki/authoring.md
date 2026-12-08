@@ -6,11 +6,11 @@ Use the compendium profile for independent handouts, locations, tables, items or
 
 The standalone sample scene is an empty landing that can be reused in any world. The native adventure contains its own snapshot of the landing with a journal link and map note. Updating a reference pack does not edit that snapshot. Rebuild the adventure when changing its contents.
 
-The catalog in `src/module.json` is shared by both profiles. D&D5e and PF2e each have empty Actor, Item, Cards, Macro, Playlist and RollTable packs. The three example packs use the shared `generic` suffix. [Pack inventory and customization](../packs-src/README.md)
+The catalog in `src/module.json` is shared by both profiles. D&D5e and PF2e each have empty Actor, Item, Cards, Macro, Playlist and RollTable packs. Cards, macros, playlists and roll tables also have empty `-generic` packs for content shared across systems. The journal, scene and adventure examples use the same suffix. [Pack inventory and customization](../packs-src/README.md)
 
 ## Author a pack in Foundry
 
-1. Set the pack name to `<module-id>-<collection>-<system-id>`, for example `atlas-library-cards-dnd5e`. In the manifest, give it a display label, document type, ownership and a `packs/<name>` path. Add its name to a sidebar folder and create the matching `packs-src/<name>/` directory. Keep an empty directory in Git with a `.gitkeep` file if the pack has no entries yet.
+1. Set the pack name to `<collection>-<system-id>`, for example `cards-dnd5e`. In the manifest, give it a display label, document type, ownership and a `packs/<name>` path. Add its name to a sidebar folder and create the matching `packs-src/<name>/` directory. Keep an empty directory in Git with a `.gitkeep` file if the pack has no entries yet.
 2. Build the module, install or link the matching profile, then open a disposable authoring world as GM. Unlock the module pack from its context menu and create or export documents into it.
 3. Close the world so Foundry releases the database lock. Run `npm run unpack -- --pack <name> --force`. Add `--profile adventure` for the adventure profile. Check the resulting JSON changes before saving them in Git. For a copied installation, first copy the edited pack directories from the stopped installation back to the matching development output.
 4. To compile edited JSON, run `npm run pack -- --pack <name> --force`. Packing replaces the selected development pack from source. Unpacking replaces its source from the development pack. Omitting `--pack` processes every pack in the selected profile.
@@ -35,9 +35,9 @@ D&D5e separates actors such as monsters from items. PF2e also separates packs by
 
 ```json
 {
-  "name": "atlas-library-creatures-dnd5e",
+  "name": "creatures-dnd5e",
   "label": "Crossing Creatures",
-  "path": "packs/atlas-library-creatures-dnd5e",
+  "path": "packs/creatures-dnd5e",
   "type": "Actor",
   "system": "dnd5e",
   "ownership": { "PLAYER": "NONE", "ASSISTANT": "OWNER" }
@@ -65,7 +65,7 @@ To browse installed media in **Moulinette Media Search**, add the installed coll
 1. Build and install the adventure profile. Put any maps, portraits or audio in `src/assets/`, rebuild and use the installed module asset paths in the authoring world.
 2. Create and link the world documents. In the unlocked Adventure pack, select **Create Adventure**. Set the title and description, add the intended world documents in **Contents**, then select **Build Adventure**.
 3. To edit an existing adventure, use **Rebuild Adventure** in the original authoring world. Review additions and removals. Documents missing from that world can be removed from the rebuilt adventure.
-4. Close the world and extract the pack with `npm run unpack -- --profile adventure --pack foundryvtt-module-compendium-template-adventures-generic --force`. Rebuild a release from source and try importing it into a fresh world.
+4. Close the world and extract the pack with `npm run unpack -- --profile adventure --pack adventures-generic --force`. Rebuild a release from source and try importing it into a fresh world.
 5. The adventure profile declares `quickstart: {}`. Foundry 14 can list the available adventures at world creation. For system-specific alternatives, map each supported system to its own Adventure UUID under `quickstart.adventures`.
 
 [Foundry Adventure documents](https://foundryvtt.com/article/adventure/) · [Foundry content packaging](https://foundryvtt.com/article/packaging-guide/)
