@@ -98,6 +98,8 @@ To distribute your chosen profile, attach both files to a GitHub release tagged 
 
 Set `config.foundryReleaseProfile` in `package.json` to `compendium` or `adventure` before tagging. Both triggers read it from the selected commit, so one version delivers the same profile when a draft is resumed. Add a dated section such as `## [14.0.1] - YYYY-MM-DD` with at least one change under `### Added`, `Changed` or another supported category in `CHANGELOG.md`. Use a valid calendar date. The workflow stamps the requested release version and repository URLs into the staged files, preserving the source files.
 
+The **Check release notes in CHANGELOG.md** step runs before dependency installation. If it fails, open the run summary for the expected heading. For a manual release, commit the corrected notes and start a new run from that branch. Retrying the old run uses its original commit.
+
 To verify a workflow package locally, run `npm run release:package -- --tag 14.0.0 --repository OWNER/REPO`, then `npm run verify:package -- --artifacts artifacts --tag 14.0.0 --repository OWNER/REPO`. This produces the manifest, ZIP and release-note sections under `artifacts/`. The standalone `release:prepare` command above is also available for local stable builds. [Check workflow](.github/workflows/check.yml) · [Release workflow](.github/workflows/release.yml)
 
 ## Project background

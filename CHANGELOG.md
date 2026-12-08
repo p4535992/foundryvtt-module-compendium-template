@@ -2,8 +2,11 @@
 
 ## [Unreleased]
 
+## [14.1.2] - 2026-12-08
+
 ### Added
 
+- The release workflow checks the requested changelog entry before installing dependencies and shows how to fix invalid or missing notes in the run summary.
 - Empty system-neutral packs for card decks, macros, playlists and roll tables in both profiles.
 
 ### Changed
