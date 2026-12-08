@@ -6,11 +6,11 @@ Use the compendium profile for independent handouts, locations, tables, items or
 
 The standalone sample scene is an empty landing that can be reused in any world. The native adventure contains its own snapshot of the landing with a journal link and map note. Updating a reference pack does not edit that snapshot. Rebuild the adventure when changing its contents.
 
-The catalog in `src/module.json` is shared by both profiles. Empty Actor and Item packs are provided separately for D&D5e and PF2e. [Pack inventory and customization](../packs-src/README.md)
+The catalog in `src/module.json` is shared by both profiles. D&D5e and PF2e each have empty Actor, Item, Cards, Macro, Playlist and RollTable packs. The three example packs use the shared `generic` suffix. [Pack inventory and customization](../packs-src/README.md)
 
 ## Author a pack in Foundry
 
-1. Give the pack a stable name, label, document type, ownership and `packs/<name>` path in the manifest. Add its name to a sidebar folder and create the matching `packs-src/<name>/` directory. Keep an empty directory in Git with a `.gitkeep` file if the pack has no entries yet.
+1. Set the pack name to `<module-id>-<collection>-<system-id>`, for example `atlas-library-cards-dnd5e`. In the manifest, give it a display label, document type, ownership and a `packs/<name>` path. Add its name to a sidebar folder and create the matching `packs-src/<name>/` directory. Keep an empty directory in Git with a `.gitkeep` file if the pack has no entries yet.
 2. Build the module, install or link the matching profile, then open a disposable authoring world as GM. Unlock the module pack from its context menu and create or export documents into it.
 3. Close the world so Foundry releases the database lock. Run `npm run unpack -- --pack <name> --force`. Add `--profile adventure` for the adventure profile. Check the resulting JSON changes before saving them in Git. For a copied installation, first copy the edited pack directories from the stopped installation back to the matching development output.
 4. To compile edited JSON, run `npm run pack -- --pack <name> --force`. Packing replaces the selected development pack from source. Unpacking replaces its source from the development pack. Omitting `--pack` processes every pack in the selected profile.
@@ -31,13 +31,13 @@ The starter scene is `foundryvtt-module-compendium-template-generic-scene-the-la
 
 ### Select a game system for mechanical content
 
-D&D5e separates actors such as monsters from items. PF2e also separates packs by document type and groups content by purpose or publication. Both identify the owning system on mechanical packs. Follow that pattern when adding a bestiary or equipment pack. An example entry for `src/module.json` is:
+D&D5e separates actors such as monsters from items. PF2e also separates packs by document type and groups content by purpose or publication. Both identify the owning system on mechanical packs. Follow that pattern when adding a bestiary or equipment pack. A D&D5e bestiary in the module `atlas-library` would have the following entry in `src/module.json`.
 
 ```json
 {
-  "name": "creatures",
+  "name": "atlas-library-creatures-dnd5e",
   "label": "Crossing Creatures",
-  "path": "packs/creatures",
+  "path": "packs/atlas-library-creatures-dnd5e",
   "type": "Actor",
   "system": "dnd5e",
   "ownership": { "PLAYER": "NONE", "ASSISTANT": "OWNER" }
@@ -54,23 +54,18 @@ In your authoring world, select an unlocked module pack that matches the documen
 
 ## Organize media
 
-Under each media family, `custom/<module-id>/<collection>/` follows Moulinette's publisher/pack layout. Use the exact `id` in `src/module.json` in the publisher slot. The default collection, `shared`, can serve many scenes, journals and compendiums. A scene's Foundry ID comes from its own top-level `_id`. [Moulinette local media layout](https://github.com/SvenWerlen/moulinette-core/blob/main/docs/README.md#how-to-bring-my-assets-and-let-moulinette-manage-them)
+Place images in `src/assets/images/custom/<module-id>/<collection>/` and audio in `src/assets/sounds/custom/<module-id>/<collection>/`. This follows Moulinette’s publisher and pack layout. Use the module ID from `src/module.json` and keep `shared` for files used throughout the module. Empty categories contain a tracked `.gitkeep`. [Media directory tree](../README.md#where-to-put-media) · [Moulinette local media layout](https://github.com/SvenWerlen/moulinette-core/blob/main/docs/README.md#how-to-bring-my-assets-and-let-moulinette-manage-them)
 
-| Starter directory under `src/assets/moulinette/` | Category folders |
-| --- | --- |
-| `images/custom/foundryvtt-module-compendium-template/shared/` | `artwork/`, `maps/`, `tiles/`, `tokens/` |
-| `sounds/custom/foundryvtt-module-compendium-template/shared/` | `ambience/`, `effects/`, `music/` |
+For example, store `ferry-bell.ogg` in `src/assets/sounds/custom/atlas-library/shared/effects/`. Build the module, then select `modules/atlas-library/assets/sounds/custom/atlas-library/shared/effects/ferry-bell.ogg` in the Foundry playlist. Both profiles preserve that path.
 
-For a fork, rename the module-ID directory under both media families before authoring assets. Place a recording such as `ferry-bell.ogg` in `sounds/custom/<module-id>/shared/effects/`. Build and select `modules/<module-id>/assets/moulinette/sounds/custom/<module-id>/shared/effects/ferry-bell.ogg` in Foundry. Empty categories contain `.gitkeep` files for Git. Both profiles preserve media paths in the installable builds. [Identifier and path examples](../README.md#which-identifier-belongs-where)
-
-To browse the installed media in **Moulinette Media Search**, open the local collection configuration, add each installed collection folder as a source, give each source a display name, and run the index. [Media Search local source configuration](https://github.com/Moulinette-Craft/moulinette-foundryvtt-module/blob/main/src/ts/collections/config/collection-local-index-config-source.ts)
+To browse installed media in **Moulinette Media Search**, add the installed collection as a local source and run the index. For example, the two source folders for this module would be `modules/atlas-library/assets/images/custom/atlas-library/shared/` and `modules/atlas-library/assets/sounds/custom/atlas-library/shared/`. [Media Search local source configuration](https://github.com/Moulinette-Craft/moulinette-foundryvtt-module/blob/main/src/ts/collections/config/collection-local-index-config-source.ts)
 
 ## Build a native adventure
 
 1. Build and install the adventure profile. Put any maps, portraits or audio in `src/assets/`, rebuild and use the installed module asset paths in the authoring world.
 2. Create and link the world documents. In the unlocked Adventure pack, select **Create Adventure**. Set the title and description, add the intended world documents in **Contents**, then select **Build Adventure**.
 3. To edit an existing adventure, use **Rebuild Adventure** in the original authoring world. Review additions and removals. Documents missing from that world can be removed from the rebuilt adventure.
-4. Close the world and extract the pack with `npm run unpack -- --profile adventure --pack adventures --force`. Rebuild a release from source and try importing it into a fresh world.
+4. Close the world and extract the pack with `npm run unpack -- --profile adventure --pack foundryvtt-module-compendium-template-adventures-generic --force`. Rebuild a release from source and try importing it into a fresh world.
 5. The adventure profile declares `quickstart: {}`. Foundry 14 can list the available adventures at world creation. For system-specific alternatives, map each supported system to its own Adventure UUID under `quickstart.adventures`.
 
 [Foundry Adventure documents](https://foundryvtt.com/article/adventure/) · [Foundry content packaging](https://foundryvtt.com/article/packaging-guide/)

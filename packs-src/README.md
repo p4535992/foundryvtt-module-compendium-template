@@ -1,28 +1,33 @@
 # Editable compendium packs
 
-Each directory below is paired with an entry in `src/module.json`. Both build profiles compile every declared pack. Empty packs contain a tracked `.gitkeep` and compile to usable LevelDB databases. A folder name is the pack's machine name. Its sidebar label can be changed independently.
+Start with the directory for the game system and document type you want to author. Both build profiles use the catalog in `src/module.json`.
 
-| Source folder | Foundry type | System | Starter contents or intended use |
+## Choose a pack
+
+The directory name is `<module-id>-<collection>-<system-id>`. In this repository the prefix is `foundryvtt-module-compendium-template-`. For example, open `foundryvtt-module-compendium-template-cards-dnd5e/` to add a D&D5e deck. Every empty directory has a tracked `.gitkeep` and builds into a usable empty database.
+
+| Collection | Foundry document type | Available suffix | What belongs here |
 | --- | --- | --- | --- |
-| `actors-dnd5e/` | Actor | dnd5e | Empty. Add characters, NPCs or monsters exported from D&D5e. |
-| `actors-pf2e/` | Actor | pf2e | Empty. Add characters, NPCs or hazards exported from PF2e. |
-| `items-dnd5e/` | Item | dnd5e | Empty. Add equipment, spells or class features. |
-| `items-pf2e/` | Item | pf2e | Empty. Add equipment, spells, actions or feats. |
-| `cards/` | Cards | Any | Empty. Add decks, hands or piles. |
-| `macros/` | Macro | Any | Empty. Add chat or script macros appropriate to your module. |
-| `playlists/` | Playlist | Any | Empty. Add playlists and their sound entries. Put the audio in the module's sound asset tree. |
-| `tables/` | RollTable | Any | Empty. Add encounter, discovery or treasure tables. |
-| `journals/` | JournalEntry | Any | An example handout with a text page. |
-| `scenes/` | Scene | Any | An example landing with one scene level. |
-| `adventures/` | Adventure | Any | An example adventure with a journal, scene and linked map note. |
+| `actors` | Actor | `dnd5e`, `pf2e` | Characters, NPCs and creatures exported from the matching system. |
+| `items` | Item | `dnd5e`, `pf2e` | Equipment, spells, features or actions supported by that system. |
+| `cards` | Cards | `dnd5e`, `pf2e` | Decks, hands and piles. |
+| `macros` | Macro | `dnd5e`, `pf2e` | Chat or script macros for that game. |
+| `playlists` | Playlist | `dnd5e`, `pf2e` | Playlists and sound entries. Keep the audio files under `src/assets/sounds/`. |
+| `tables` | RollTable | `dnd5e`, `pf2e` | Encounter, discovery or treasure tables. |
+| `journals` | JournalEntry | `generic` | Example handout with a text page. |
+| `scenes` | Scene | `generic` | Example landing with one scene level. |
+| `adventures` | Adventure | `generic` | Importable example with a journal, scene and linked map note. |
+
+For a system-specific pack, set `packs[].system` to the actual system ID. For content shared across systems, use the `-generic` suffix and omit the pack’s `system` field. Source **document** filenames follow `[MODULE ID]-[SYSTEM ID]-[TYPE]-[OTHER].json`. [Document naming rules](../wiki/authoring.md#name-compendium-json-files)
 
 ## Rename and fill a pack
 
-For example, to turn the D&D5e Item starter into a spell library before publication:
+Suppose your fork already uses the module ID `atlas-library` and you want to specialize its D&D5e Item pack for spells.
 
-1. Rename `packs-src/items-dnd5e/` to `packs-src/spells/`. In `src/module.json`, change that pack's `name` to `spells`, its `label` to `Spells`, and its `path` to `packs/spells`. Keep `type: "Item"` and `system: "dnd5e"`. Change the corresponding name in `packFolders[].packs`.
-2. Run `npm run build` and install or link the build. Open a D&D5e authoring world, unlock **Spells** as GM and export a spell into it.
-3. Close the world. For a linked installation, run `npm run unpack -- --pack spells --force` to save the edited database as JSON. For a copied installation, first copy its edited database back into the matching development output. Add `--profile adventure` if you used the adventure build.
-4. Save the JSON in version control. To compile a pack after editing its source, run `npm run pack -- --pack spells --force` with the world closed. If the kit spans both systems, give each system-specific pack its own name and directory.
+1. Rename `packs-src/atlas-library-items-dnd5e/` to `packs-src/atlas-library-spells-dnd5e/`.
+2. In `src/module.json`, change the pack’s `name` to `atlas-library-spells-dnd5e`, its `path` to `packs/atlas-library-spells-dnd5e`, and its `label` to `Spells`. Keep `type` as `Item` and `system` as `dnd5e`. Update the same name in `packFolders[].packs`.
+3. Run `npm run build` and install or link the build. Open a D&D5e authoring world as GM, unlock **Spells** and export a spell into it.
+4. Close the world. For a linked installation, run `npm run unpack -- --pack atlas-library-spells-dnd5e --force` to save the edited database as JSON. For a copied installation, first copy its edited pack database back into the matching development output. Add `--profile adventure` if you used the adventure build.
+5. Save the JSON in version control. To compile subsequent source edits, close the world and run `npm run pack -- --pack atlas-library-spells-dnd5e --force`.
 
-To create another pack, copy the folder and manifest entry, choose a unique name and path, and add its name to a sidebar folder. To omit a starter, remove the entry, its sidebar reference and its source folder. After publication, keep pack names and document IDs stable so existing compendium UUIDs resolve. [JSON naming and authoring guide](../wiki/authoring.md#name-compendium-json-files)
+To add a pack, copy its directory and manifest entry, choose a unique name, update the path and add its name to a sidebar folder. To omit one, remove its directory, manifest entry and sidebar reference together. Renaming a published pack changes the compendium UUID of every entry in it. Keep published names and document IDs stable when you want existing links to keep working.

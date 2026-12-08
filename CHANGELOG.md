@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- Moved the image and sound trees directly under `src/assets/`. The README shows the paths for a sample module.
+- Prefixed all starter pack names with the module ID and suffixed them with the system ID or `generic`. D&D5e and PF2e now each have six empty starter packs.
+
 ## [14.0.0] - 2026-12-08
 
 ### Added

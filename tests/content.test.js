@@ -66,8 +66,8 @@ for (const profile of ["compendium", "adventure"]) {
   test(profile + " release includes usable databases and the exact installation manifest", async (t) => {
     const projectRoot = await fixture(t);
     const manifest = await getProfile(profile, projectRoot);
-    const mapPath = `assets/moulinette/images/custom/${manifest.id}/shared/maps/river-crossing.svg`;
-    const soundPath = `assets/moulinette/sounds/custom/${manifest.id}/shared/effects/ferry-bell.ogg`;
+    const mapPath = `assets/images/custom/${manifest.id}/shared/maps/river-crossing.svg`;
+    const soundPath = `assets/sounds/custom/${manifest.id}/shared/effects/ferry-bell.ogg`;
     const sound = Buffer.from([0x4f, 0x67, 0x67, 0x53]);
     await fs.writeFile(path.join(projectRoot, "src", soundPath), sound);
     const map = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"/>');

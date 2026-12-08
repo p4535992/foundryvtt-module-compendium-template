@@ -16,9 +16,9 @@
   ],
   "packs": [
     {
-      "name": "journals",
+      "name": "foundryvtt-module-compendium-template-journals-generic",
       "label": "Handouts",
-      "path": "packs/journals",
+      "path": "packs/foundryvtt-module-compendium-template-journals-generic",
       "type": "JournalEntry",
       "ownership": {
         "PLAYER": "OBSERVER",
@@ -26,9 +26,9 @@
       }
     },
     {
-      "name": "scenes",
+      "name": "foundryvtt-module-compendium-template-scenes-generic",
       "label": "Locations",
-      "path": "packs/scenes",
+      "path": "packs/foundryvtt-module-compendium-template-scenes-generic",
       "type": "Scene",
       "ownership": {
         "PLAYER": "NONE",
@@ -36,9 +36,9 @@
       }
     },
     {
-      "name": "adventures",
+      "name": "foundryvtt-module-compendium-template-adventures-generic",
       "label": "Adventures",
-      "path": "packs/adventures",
+      "path": "packs/foundryvtt-module-compendium-template-adventures-generic",
       "type": "Adventure",
       "ownership": {
         "PLAYER": "NONE",
@@ -46,10 +46,10 @@
       }
     },
     {
-      "name": "actors-dnd5e",
+      "name": "foundryvtt-module-compendium-template-actors-dnd5e",
       "label": "Actors (D&D5e)",
       "type": "Actor",
-      "path": "packs/actors-dnd5e",
+      "path": "packs/foundryvtt-module-compendium-template-actors-dnd5e",
       "system": "dnd5e",
       "ownership": {
         "PLAYER": "NONE",
@@ -57,10 +57,10 @@
       }
     },
     {
-      "name": "items-dnd5e",
+      "name": "foundryvtt-module-compendium-template-items-dnd5e",
       "label": "Items (D&D5e)",
       "type": "Item",
-      "path": "packs/items-dnd5e",
+      "path": "packs/foundryvtt-module-compendium-template-items-dnd5e",
       "system": "dnd5e",
       "ownership": {
         "PLAYER": "OBSERVER",
@@ -68,10 +68,10 @@
       }
     },
     {
-      "name": "actors-pf2e",
+      "name": "foundryvtt-module-compendium-template-actors-pf2e",
       "label": "Actors (PF2e)",
       "type": "Actor",
-      "path": "packs/actors-pf2e",
+      "path": "packs/foundryvtt-module-compendium-template-actors-pf2e",
       "system": "pf2e",
       "ownership": {
         "PLAYER": "NONE",
@@ -79,10 +79,10 @@
       }
     },
     {
-      "name": "items-pf2e",
+      "name": "foundryvtt-module-compendium-template-items-pf2e",
       "label": "Items (PF2e)",
       "type": "Item",
-      "path": "packs/items-pf2e",
+      "path": "packs/foundryvtt-module-compendium-template-items-pf2e",
       "system": "pf2e",
       "ownership": {
         "PLAYER": "OBSERVER",
@@ -90,44 +90,92 @@
       }
     },
     {
-      "name": "cards",
-      "label": "Card Decks",
+      "name": "foundryvtt-module-compendium-template-cards-dnd5e",
+      "label": "Card Decks (D&D5e)",
       "type": "Cards",
-      "path": "packs/cards",
+      "path": "packs/foundryvtt-module-compendium-template-cards-dnd5e",
       "ownership": {
         "PLAYER": "NONE",
         "ASSISTANT": "OWNER"
-      }
+      },
+      "system": "dnd5e"
     },
     {
-      "name": "macros",
-      "label": "Macros",
+      "name": "foundryvtt-module-compendium-template-cards-pf2e",
+      "label": "Card Decks (PF2e)",
+      "type": "Cards",
+      "path": "packs/foundryvtt-module-compendium-template-cards-pf2e",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      },
+      "system": "pf2e"
+    },
+    {
+      "name": "foundryvtt-module-compendium-template-macros-dnd5e",
+      "label": "Macros (D&D5e)",
       "type": "Macro",
-      "path": "packs/macros",
+      "path": "packs/foundryvtt-module-compendium-template-macros-dnd5e",
       "ownership": {
         "PLAYER": "NONE",
         "ASSISTANT": "OWNER"
-      }
+      },
+      "system": "dnd5e"
     },
     {
-      "name": "playlists",
-      "label": "Playlists",
+      "name": "foundryvtt-module-compendium-template-macros-pf2e",
+      "label": "Macros (PF2e)",
+      "type": "Macro",
+      "path": "packs/foundryvtt-module-compendium-template-macros-pf2e",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      },
+      "system": "pf2e"
+    },
+    {
+      "name": "foundryvtt-module-compendium-template-playlists-dnd5e",
+      "label": "Playlists (D&D5e)",
       "type": "Playlist",
-      "path": "packs/playlists",
+      "path": "packs/foundryvtt-module-compendium-template-playlists-dnd5e",
       "ownership": {
         "PLAYER": "NONE",
         "ASSISTANT": "OWNER"
-      }
+      },
+      "system": "dnd5e"
     },
     {
-      "name": "tables",
-      "label": "Roll Tables",
-      "type": "RollTable",
-      "path": "packs/tables",
+      "name": "foundryvtt-module-compendium-template-playlists-pf2e",
+      "label": "Playlists (PF2e)",
+      "type": "Playlist",
+      "path": "packs/foundryvtt-module-compendium-template-playlists-pf2e",
       "ownership": {
         "PLAYER": "NONE",
         "ASSISTANT": "OWNER"
-      }
+      },
+      "system": "pf2e"
+    },
+    {
+      "name": "foundryvtt-module-compendium-template-tables-dnd5e",
+      "label": "Roll Tables (D&D5e)",
+      "type": "RollTable",
+      "path": "packs/foundryvtt-module-compendium-template-tables-dnd5e",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      },
+      "system": "dnd5e"
+    },
+    {
+      "name": "foundryvtt-module-compendium-template-tables-pf2e",
+      "label": "Roll Tables (PF2e)",
+      "type": "RollTable",
+      "path": "packs/foundryvtt-module-compendium-template-tables-pf2e",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      },
+      "system": "pf2e"
     }
   ],
   "packFolders": [
@@ -135,17 +183,21 @@
       "name": "Foundry VTT Content Template",
       "sorting": "a",
       "packs": [
-        "journals",
-        "scenes",
-        "adventures",
-        "actors-dnd5e",
-        "items-dnd5e",
-        "actors-pf2e",
-        "items-pf2e",
-        "cards",
-        "macros",
-        "playlists",
-        "tables"
+        "foundryvtt-module-compendium-template-journals-generic",
+        "foundryvtt-module-compendium-template-scenes-generic",
+        "foundryvtt-module-compendium-template-adventures-generic",
+        "foundryvtt-module-compendium-template-actors-dnd5e",
+        "foundryvtt-module-compendium-template-items-dnd5e",
+        "foundryvtt-module-compendium-template-actors-pf2e",
+        "foundryvtt-module-compendium-template-items-pf2e",
+        "foundryvtt-module-compendium-template-cards-dnd5e",
+        "foundryvtt-module-compendium-template-cards-pf2e",
+        "foundryvtt-module-compendium-template-macros-dnd5e",
+        "foundryvtt-module-compendium-template-macros-pf2e",
+        "foundryvtt-module-compendium-template-playlists-dnd5e",
+        "foundryvtt-module-compendium-template-playlists-pf2e",
+        "foundryvtt-module-compendium-template-tables-dnd5e",
+        "foundryvtt-module-compendium-template-tables-pf2e"
       ]
     }
   ],

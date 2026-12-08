@@ -9,16 +9,12 @@ Use this template to publish a content library or an importable adventure for Fo
 
 ## Starter packs
 
-The base manifest declares **11 packs covering 9 document types**. Three directories contain linked example documents. The other eight contain a tracked `.gitkeep` and build into empty databases. Rename and fill the starters you need. Both profiles include this catalog.
+Both profiles build the same 15 packs. Each directory in `packs-src/` uses **`<module-id>-<collection>-<system-id>`**. For a module called `atlas-library`, its D&D5e card deck goes in `packs-src/atlas-library-cards-dnd5e/`. Use the same name in `packs[].name`, `packs[].path` (after `packs/`) and `packFolders[].packs` in the manifest.
 
-| Document type | Editable directories under `packs-src/` | Initial contents |
-| --- | --- | --- |
-| Actor | `actors-dnd5e/`, `actors-pf2e/` | Empty, one pack per game system |
-| Item | `items-dnd5e/`, `items-pf2e/` | Empty, one pack per game system |
-| Cards, Macro, Playlist, RollTable | `cards/`, `macros/`, `playlists/`, `tables/` | Empty, one pack per document type |
-| JournalEntry, Scene, Adventure | `journals/`, `scenes/`, `adventures/` | A handout, a location and an importable adventure |
+- **D&D5e and PF2e** each have an empty pack for actors, items, cards, macros, playlists and roll tables. Each pack declares its game system and has a tracked `.gitkeep` in its source directory.
+- **Shared examples** use the suffix `-generic` and omit the manifest’s `system` field. Look for pack names ending in `-journals-generic` for the handout, `-scenes-generic` for the location, or `-adventures-generic` for the importable adventure.
 
-To rename a pack, update its source directory, machine name, compiled path and sidebar reference together. The worked example turns the D&D5e Item pack into a spell library. [Pack inventory and rename example](packs-src/README.md#rename-and-fill-a-pack)
+Use the pack’s display label for the text a GM sees in Foundry. [Pack inventory and rename example](packs-src/README.md#rename-and-fill-a-pack)
 
 ## Required Foundry module
 
@@ -34,44 +30,33 @@ In the adventure profile, the GM can use **Pack Scene** to prepare a scene with 
 4. Open a test world as GM, enable **Library: Scene Packer** and **Foundry VTT Content Template** in **Manage Modules**, then open **Compendium Packs**.
 5. For the adventure profile, open **Adventures → The Last Crossing → Import Adventure**. Open the imported scene **The Lantern Landing** and double-click its map note. It opens the **Last crossing** page of **The Ferryman’s Log**. Re-importing an adventure can replace world documents with matching IDs.
 
-## Which identifier belongs where?
-
-Values inside angle brackets are placeholders. Read their values from the sources below when creating files, paths or instructions for a derived project.
-
-| Identifier | Source of truth | Example in this repository | Where it is used |
-| --- | --- | --- | --- |
-| Module ID | `id` in `src/module.json` | `foundryvtt-module-compendium-template` | Foundry installation directory, both Moulinette publisher folders, compendium source filenames |
-| Media collection | Directory immediately below the module ID in each `custom/` tree | `shared` | Groups related image or sound files. Choose this name once for content that shares media. |
-| Compendium pack name | `packs[].name` in the active manifest | `scenes` | Editable directory `packs-src/scenes/`, compiled pack and compendium references. Its display label is **Locations**. |
-| Scene ID | Top-level `_id` in the scene JSON | `LsCrossingMap001` | Identifies **The Lantern Landing**. The scene and its embedded levels each have their own ID. |
-| System ID for filenames | The pack’s `system`, then the sole system in `relationships.systems`, otherwise `generic` | `generic` | Second segment of a compendium JSON filename. Use a pack’s actual system ID for system-specific content. |
-
-The author name in `authors[].name` is credit metadata. The module title, sidebar labels and document names are display text. A change to a display label alone does not require renaming a media folder or assigning a new document ID.
-
 ## Where to put media
 
-Moulinette's local-media convention has a publisher folder followed by a pack folder. This template fills the publisher slot with the exact **module ID** and calls the media pack a **collection** to distinguish it from a Foundry compendium. The default collection is `shared`. Maps for several scenes can live there together. To add another collection, create a sibling of `shared/` under the same module ID. [Moulinette local media layout](https://github.com/SvenWerlen/moulinette-core/blob/main/docs/README.md#how-to-bring-my-assets-and-let-moulinette-manage-them)
+The template follows Moulinette’s media layout directly under `src/assets/`. The example below uses `atlas-library` as the module ID and `shared` as the collection name.
 
-| Path below `src/assets/moulinette/` | Starter categories |
-| --- | --- |
-| `images/custom/<module-id>/shared/` | `artwork/`, `maps/`, `tiles/`, `tokens/` |
-| `sounds/custom/<module-id>/shared/` | `ambience/`, `effects/`, `music/` |
+```mermaid
+flowchart LR
+    assets["src/assets/"] --> images["images/"] & sounds["sounds/"]
+    images --> imageCollection["custom/atlas-library/shared/"]
+    sounds --> soundCollection["custom/atlas-library/shared/"]
+    imageCollection --> artwork["artwork/"] & maps["maps/"] & tiles["tiles/"] & tokens["tokens/"]
+    soundCollection --> ambience["ambience/"] & effects["effects/"] & music["music/"]
+```
 
-For example, consider a new module with the ID `atlas-library` and a map called `harbor.webp`:
+For example, add a map to `src/assets/images/custom/atlas-library/shared/maps/harbor.webp`. In Foundry, select `modules/atlas-library/assets/images/custom/atlas-library/shared/maps/harbor.webp`. [Media authoring and indexing](wiki/authoring.md#organize-media)
 
-| Context | Path |
-| --- | --- |
-| File to add to Git | `src/assets/moulinette/images/custom/atlas-library/shared/maps/harbor.webp` |
-| File to select for the scene in Foundry | `modules/atlas-library/assets/moulinette/images/custom/atlas-library/shared/maps/harbor.webp` |
-| Folder to select as an image source in Moulinette Media Search | `modules/atlas-library/assets/moulinette/images/custom/atlas-library/shared/` |
+## Which identifier belongs where?
 
-The module ID appears twice in the installed path. The first occurrence identifies the Foundry package. The second identifies its publisher folder within the Moulinette layout. The build copies the authored path as written. Empty category folders contain `.gitkeep` so they are visible in Git. Release ZIPs include the media you add and omit those placeholders. For sound indexing, repeat the source selection under `sounds/custom/`. [Media authoring and indexing](wiki/authoring.md#organize-media)
+- **Module ID.** Read `id` from `src/module.json`. It names the installed module, the folder below each `custom/` directory, and the prefix of every pack name and source JSON filename.
+- **Media collection.** `shared/` holds files used by any number of scenes or packs. To group another set of media, create a sibling directory beside `shared/`.
+- **Pack name.** Read `packs[].name` from the manifest. For example, `foundryvtt-module-compendium-template-scenes-generic` is the pack displayed as **Locations**.
+- **Scene ID.** Read `_id` in the scene JSON. The sample scene **The Lantern Landing** has the ID `LsCrossingMap001`.
 
 ## Start a new module from this repository
 
 1. **Set the identity.** Edit the ID, title, author, description and repository URLs in `src/module.json`. Set the package name in `package.json`, keep its version aligned with the manifest, then run `npm install --package-lock-only`.
-2. **Rename both media roots.** Under both `images/custom/` and `sounds/custom/`, rename `foundryvtt-module-compendium-template/` to your new module ID. Keep `shared/` for the default collection. If documents already reference media, update their complete paths, including any copies inside Adventure documents. Rebuild and reindex the renamed sources in Moulinette if you use it.
-3. **Configure compendiums.** Give each pack a stable name, document type, ownership and output path in `src/module.json`. The base manifest also defines the sidebar folders. The adventure overlay in `profiles/adventure.json` adds the Scene Packer entry point and quick-start settings. Update the pack labels and folder names shown to the GM.
+2. **Rename both media roots.** Under both `src/assets/images/custom/` and `src/assets/sounds/custom/`, rename `foundryvtt-module-compendium-template/` to your new module ID. Keep `shared/` for the default collection. If documents already reference media, update their complete paths, including any copies inside Adventure documents. Rebuild and reindex the renamed sources in Moulinette if you use it.
+3. **Configure compendiums.** In `packs-src/`, rename each retained directory with your new module ID. In `src/module.json`, use the new name in `packs[].name`, `packs[].path` and `packFolders[].packs`. Keep the system suffix aligned with the pack’s `system` field. Set labels and ownership for the GM. If existing documents link to a renamed pack, update their compendium UUIDs, including any copies inside Adventure documents.
 4. **Replace the sample content.** Author one top-level Foundry document per source JSON in `packs-src/<pack-name>/`. File names follow `[MODULE ID]-[SYSTEM ID]-[TYPE]-[OTHER].json`. For the example scene in an `atlas-library` fork, this gives `atlas-library-generic-scene-the-lantern-landing-LsCrossingMap001.json`. Rename the filename prefix when changing the module ID. Preserve an existing document’s `_id`, `_key` and linked IDs when moving it. New documents can be created in Foundry and extracted with `unpack`. [Full filename rules](wiki/authoring.md#name-compendium-json-files)
 5. **Verify the result.** Run `npm run check` to test and compile both profiles in fresh directories. The release checks verify the compiled packs declared by your manifest. Import your build into a fresh Foundry world and open the linked media and documents. [Manual checks](wiki/authoring.md#verify-an-installation)
 
@@ -80,8 +65,8 @@ The module ID appears twice in the installed path. The first occurrence identifi
 | Task | Command |
 | --- | --- |
 | Build or refresh resources | `npm run build` or `npm run build:adventure` |
-| Recompile one pack after editing its source JSON | `npm run pack -- --pack journals --force` |
-| Export an edited adventure to source JSON | `npm run unpack -- --profile adventure --pack adventures --force` |
+| Recompile one pack after editing its source JSON | `npm run pack -- --pack foundryvtt-module-compendium-template-journals-generic --force` |
+| Export an edited adventure to source JSON | `npm run unpack -- --profile adventure --pack foundryvtt-module-compendium-template-adventures-generic --force` |
 | Run CI checks locally | `npm run check` |
 | Run integration tests only | `npm test` |
 | Prepare installable release assets | `npm run release:prepare` or `npm run release:prepare -- --profile adventure` |
