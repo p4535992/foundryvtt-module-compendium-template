@@ -19,7 +19,7 @@ export function getPackJobs({ projectRoot = PROJECT_ROOT, outRoot = "dist", pack
   const seen = new Set();
   const seenPaths = new Set();
   const systems = manifest.relationships?.systems ?? [];
-  const defaultSystem = systems.length === 1 ? systems[0].id : "generic";
+  const moduleSystem = systems.length === 1 ? systems[0].id : "generic";
   const jobs = (manifest.packs ?? []).map((pack) => {
     if (!/^[a-z0-9][a-z0-9_-]*$/.test(pack.name ?? "") || seen.has(pack.name)) {
       throw new Error(`Invalid or duplicate pack name: ${pack.name}`);
@@ -33,7 +33,7 @@ export function getPackJobs({ projectRoot = PROJECT_ROOT, outRoot = "dist", pack
     return {
       name: pack.name,
       type: pack.type,
-      systemId: pack.system || defaultSystem,
+      systemId: pack.system || (pack.name.endsWith("-generic") ? "generic" : moduleSystem),
       source: path.join(projectRoot, "packs-src", pack.name),
       destination: path.join(getModuleDirectory(outRoot, projectRoot), ...pack.path.split("/")),
     };
@@ -62,7 +62,7 @@ function sourceNamer(moduleId, systemId, packType) {
   }
   const used = new Set();
   return (doc, { documentType }) => {
-    const prefix = [moduleId, systemId, slug(documentType ?? packType)].join("-") + "-";
+    const prefix = [moduleId, slug(documentType ?? packType), systemId].join("-") + "-";
     const id = encodeURIComponent(doc._id);
     const title = slug(doc.name ?? "") || "document";
     function filename(suffix) {

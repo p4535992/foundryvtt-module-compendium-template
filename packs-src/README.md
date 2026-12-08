@@ -18,7 +18,7 @@ The directory name is `<module-id>-<collection>-<system-id>`. In this repository
 | `scenes` | Scene | `generic` | Example landing with one scene level. |
 | `adventures` | Adventure | `generic` | Importable example with a journal, scene and linked map note. |
 
-For a system-specific pack, set `packs[].system` to the actual system ID. For content shared across systems, use the `-generic` suffix and omit the pack’s `system` field. Source **document** filenames follow `[MODULE ID]-[SYSTEM ID]-[TYPE]-[OTHER].json`. [Document naming rules](../wiki/authoring.md#name-compendium-json-files)
+For a system-specific pack, set `packs[].system` to the actual system ID. For content shared across systems, use the `-generic` suffix and omit the pack’s `system` field. Source **document** filenames follow `[MODULE ID]-[TYPE]-[SYSTEM ID]-[OTHER].json`. [Document naming rules](../wiki/authoring.md#name-compendium-json-files)
 
 ## Rename and fill a pack
 

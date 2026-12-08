@@ -18,16 +18,16 @@ The catalog in `src/module.json` is shared by both profiles. D&D5e and PF2e each
 
 ### Name compendium JSON files
 
-Use `[MODULE ID]-[SYSTEM ID]-[TYPE]-[OTHER].json` for each top-level document in `packs-src/<pack-name>/`. The bracketed terms are placeholders.
+Use `[MODULE ID]-[TYPE]-[SYSTEM ID]-[OTHER].json` for each top-level document in `packs-src/<pack-name>/`. The bracketed terms are placeholders.
 
 | Component | How to fill it |
 | --- | --- |
 | `MODULE ID` | Use the exact `id` from `src/module.json`, including its hyphens. |
-| `SYSTEM ID` | Use the pack’s `system` ID, such as `dnd5e` or `pf2e`. A pack without this field inherits the sole ID in `relationships.systems`. If the module declares zero or multiple systems, an unassigned pack uses `generic`. |
 | `TYPE` | Use the Foundry document type in lowercase kebab case. For example, `Scene` becomes `scene`, `JournalEntry` becomes `journal-entry`, and `RollTable` becomes `roll-table`. |
+| `SYSTEM ID` | Use the pack’s `system` ID, such as `dnd5e` or `pf2e`. For a pack shared across systems, use `generic`, end its pack name in `-generic` and omit the `system` field. Other packs without a `system` field inherit the sole ID in `relationships.systems`, or use `generic` when the module declares zero or multiple systems. |
 | `OTHER` | Use the document title in lowercase kebab case followed by its stable Foundry `_id`. Two scenes called “The Lantern Landing” can then coexist. |
 
-The starter scene is `foundryvtt-module-compendium-template-generic-scene-the-lantern-landing-LsCrossingMap001.json`. For a PF2e pack in a module called `marsh-library`, the same scene exports as `marsh-library-pf2e-scene-the-lantern-landing-LsCrossingMap001.json`. Both profiles apply this convention on `npm run unpack`. A renamed document gets a new filename on export and keeps its ID. A title without an ASCII slug uses `document`. Existing source filenames still compile. Foundry references use the module ID, pack name and document ID, so keep those identifiers stable after publication.
+The starter scene is `foundryvtt-module-compendium-template-scene-generic-the-lantern-landing-LsCrossingMap001.json`. For a PF2e pack in a module called `marsh-library`, the same scene exports as `marsh-library-scene-pf2e-the-lantern-landing-LsCrossingMap001.json`. Both profiles apply this convention on `npm run unpack`. A renamed document gets a new filename on export and keeps its ID. A title without an ASCII slug uses `document`. Existing source filenames still compile. Foundry references use the module ID, pack name and document ID, so keep those identifiers stable after publication.
 
 ### Select a game system for mechanical content
 

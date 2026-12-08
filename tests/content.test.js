@@ -31,11 +31,11 @@ async function toolingFixture(t) {
     { _id: "LnCrossingPin001", pageId: journal.pages[0]._id, entryId: journal._id },
   ] };
   const cases = [
-    ["journals", "JournalEntry", "journal-entry-the-ferrymans-log", { ...journal, _key: "!journal!" + journal._id,
+    ["journals", "JournalEntry", "journal-entry-generic-the-ferrymans-log", { ...journal, _key: "!journal!" + journal._id,
       pages: [{ ...journal.pages[0], _key: "!journal.pages!" + journal._id + "." + journal.pages[0]._id }] }],
-    ["scenes", "Scene", "scene-the-lantern-landing", { ...scene, _key: "!scenes!" + scene._id,
+    ["scenes", "Scene", "scene-generic-the-lantern-landing", { ...scene, _key: "!scenes!" + scene._id,
       notes: [{ ...scene.notes[0], _key: "!scenes.notes!" + scene._id + "." + scene.notes[0]._id }] }],
-    ["adventures", "Adventure", "adventure-voyage", { _id: "LaCrossingAdv001", _key: "!adventures!LaCrossingAdv001",
+    ["adventures-generic", "Adventure", "adventure-generic-voyage", { _id: "LaCrossingAdv001", _key: "!adventures!LaCrossingAdv001",
       name: "Voyage", scenes: [scene], journal: [journal] }],
     ["empty", "Macro", null, null],
   ];
@@ -46,7 +46,7 @@ async function toolingFixture(t) {
     manifest.packs.push({ name, label: name, type, path: "packs/" + name });
     const dir = path.join(root, "packs-src", name);
     await fs.mkdir(dir, { recursive: true });
-    if (doc) await fs.writeFile(path.join(dir, manifest.id + "-generic-" + slug + "-" + doc._id + ".json"), JSON.stringify(doc));
+    if (doc) await fs.writeFile(path.join(dir, manifest.id + "-" + slug + "-" + doc._id + ".json"), JSON.stringify(doc));
     else await fs.writeFile(path.join(dir, ".gitkeep"), "");
   }
   manifest.packFolders = [{ name: "Test", packs: manifest.packs.map((pack) => pack.name) }];
@@ -122,7 +122,7 @@ test("development builds preserve local packs and selected pack/unpack works in 
   const manifest = await getProfile("adventure", projectRoot);
   const options = { projectRoot, outRoot: "dist/adventure", manifest };
   await buildContent(options);
-  const input = path.join(projectRoot, "packs-src/journals", manifest.id + "-generic-journal-entry-the-ferrymans-log-LjCrossingLog001.json");
+  const input = path.join(projectRoot, "packs-src/journals", manifest.id + "-journal-entry-generic-the-ferrymans-log-LjCrossingLog001.json");
   const journal = JSON.parse(await fs.readFile(input, "utf8"));
   journal.name = "Revised log";
   await fs.writeFile(input, JSON.stringify(journal));
@@ -134,7 +134,7 @@ test("development builds preserve local packs and selected pack/unpack works in 
   await runPacks({ ...options, pack: "journals", force: true });
   await runPacks({ ...options, action: "unpack", pack: "journals", force: true });
   const [filename] = await fs.readdir(jobs[0].source);
-  assert.equal(filename, manifest.id + "-generic-journal-entry-revised-log-" + journal._id + ".json");
+  assert.equal(filename, manifest.id + "-journal-entry-generic-revised-log-" + journal._id + ".json");
   const restored = JSON.parse(await fs.readFile(path.join(jobs[0].source, filename), "utf8"));
   assert.equal(restored.name, journal.name);
   assert.equal(restored.pages[0]._id, journal.pages[0]._id);
@@ -155,7 +155,7 @@ test("unpack preserves the example filenames, document IDs and links across all 
     assert.deepEqual(after, before.length ? before : [".gitkeep"]);
   }
   await runPacks({ ...options, force: true });
-  const adventure = await unpackOne(jobs.find((job) => job.name === "adventures").destination, path.join(projectRoot, "verify"));
+  const adventure = await unpackOne(jobs.find((job) => job.name === "adventures-generic").destination, path.join(projectRoot, "verify"));
   assert.equal(adventure.scenes[0].notes[0].pageId, adventure.journal[0].pages[0]._id);
 });
 
@@ -184,15 +184,15 @@ test("export uses the renamed module ID, handles same-name entries and recognize
   await runPacks(options);
   await runPacks({ ...options, action: "unpack", force: true });
   assert.deepEqual((await fs.readdir(job.source)).sort(), [
-    "marsh-library-pf2e-folder-handouts-FirstFolder00001.json",
-    "marsh-library-pf2e-journal-entry-document-ThirdJournal0001.json",
-    "marsh-library-pf2e-journal-entry-fee-ferry-FirstJournal0001.json",
-    "marsh-library-pf2e-journal-entry-fee-ferry-OtherJournal0001.json",
-    "marsh-library-pf2e-journal-entry-fee-ferry-firstJournal0001~" + Buffer.from("firstJournal0001").toString("hex") + ".json",
+    "marsh-library-folder-pf2e-handouts-FirstFolder00001.json",
+    "marsh-library-journal-entry-pf2e-document-ThirdJournal0001.json",
+    "marsh-library-journal-entry-pf2e-fee-ferry-FirstJournal0001.json",
+    "marsh-library-journal-entry-pf2e-fee-ferry-OtherJournal0001.json",
+    "marsh-library-journal-entry-pf2e-fee-ferry-firstJournal0001~" + Buffer.from("firstJournal0001").toString("hex") + ".json",
   ]);
 });
 
-test("unpack takes the system from the pack, then a single module system, then generic", async (t) => {
+test("unpack respects pack systems and shared packs before falling back to the module system", async (t) => {
   const projectRoot = await toolingFixture(t);
   const manifest = await getProfile("adventure", projectRoot);
   manifest.relationships.systems = [{ id: "dnd5e", type: "system" }];
@@ -202,12 +202,14 @@ test("unpack takes the system from the pack, then a single module system, then g
   await runPacks({ ...options, action: "unpack", force: true });
   const sceneDir = path.join(projectRoot, "packs-src/scenes");
   const journalDir = path.join(projectRoot, "packs-src/journals");
-  const sceneName = "-scene-the-lantern-landing-LsCrossingMap001.json";
-  assert.deepEqual(await fs.readdir(sceneDir), [manifest.id + "-dnd5e" + sceneName]);
-  assert.deepEqual(await fs.readdir(journalDir), [manifest.id + "-pf2e-journal-entry-the-ferrymans-log-LjCrossingLog001.json"]);
+  const sceneSuffix = "-the-lantern-landing-LsCrossingMap001.json";
+  assert.deepEqual(await fs.readdir(sceneDir), [manifest.id + "-scene-dnd5e" + sceneSuffix]);
+  assert.deepEqual(await fs.readdir(journalDir), [manifest.id + "-journal-entry-pf2e-the-ferrymans-log-LjCrossingLog001.json"]);
+  const sharedDir = path.join(projectRoot, "packs-src/adventures-generic");
+  assert.deepEqual(await fs.readdir(sharedDir), [manifest.id + "-adventure-generic-voyage-LaCrossingAdv001.json"]);
   manifest.relationships.systems.push({ id: "pf2e", type: "system" });
   await runPacks({ ...options, action: "unpack", pack: "scenes", force: true });
-  assert.deepEqual(await fs.readdir(sceneDir), [manifest.id + "-generic" + sceneName]);
+  assert.deepEqual(await fs.readdir(sceneDir), [manifest.id + "-scene-generic" + sceneSuffix]);
 });
 
 test("Scene Packer registers the active module and its journal packs on the GM ready hook", async (t) => {
