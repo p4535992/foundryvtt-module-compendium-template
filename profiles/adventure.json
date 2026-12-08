@@ -1,28 +1,5 @@
 {
   "description": "A system-neutral adventure with a native Foundry importer and Scene Packer integration.",
-  "packs": [
-    {
-      "name": "adventures",
-      "label": "Adventures",
-      "path": "packs/adventures",
-      "type": "Adventure",
-      "ownership": {
-        "PLAYER": "NONE",
-        "ASSISTANT": "OWNER"
-      }
-    }
-  ],
-  "packFolders": [
-    {
-      "name": "Foundry VTT Content Template",
-      "sorting": "a",
-      "packs": [
-        "adventures",
-        "journals",
-        "scenes"
-      ]
-    }
-  ],
   "esmodules": [
     "scene-packer.js"
   ],

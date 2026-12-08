@@ -15,9 +15,15 @@
     "unpack": "node build/content.js unpack",
     "link": "node build/content.js link",
     "release:prepare": "node build/content.js release",
-    "test": "node --test"
+    "test": "node --test",
+    "check": "npm test && node build/check-content.js",
+    "release:package": "node build/release.js",
+    "verify:package": "node build/verify-package.js"
   },
   "devDependencies": {
     "@foundryvtt/foundryvtt-cli": "3.0.5"
+  },
+  "config": {
+    "foundryReleaseProfile": "compendium"
   }
 }

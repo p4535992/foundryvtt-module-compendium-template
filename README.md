@@ -4,8 +4,21 @@ Use this template to publish a content library or an importable adventure for Fo
 
 | Profile | Build command | Installed content |
 | --- | --- | --- |
-| Compendium | `npm run build` | **Handouts** and **Locations**. Players can read the handouts. The location pack is GM-facing. This profile loads no module scripts. |
-| Adventure | `npm run build:adventure` | The same two packs plus **Adventures**. Foundry can import the example as a group of linked documents and offer it during world creation. |
+| Compendium | `npm run build` | All declared packs, including the native Adventure pack. This profile loads no module scripts. |
+| Adventure | `npm run build:adventure` | The same pack catalog, with Scene Packer registration and Foundry quick-start adventures at world creation. |
+
+## Starter packs
+
+The base manifest declares **11 packs covering 9 document types**. Three directories contain linked example documents. The other eight contain a tracked `.gitkeep` and build into empty databases. Rename and fill the starters you need. Both profiles include this catalog.
+
+| Document type | Editable directories under `packs-src/` | Initial contents |
+| --- | --- | --- |
+| Actor | `actors-dnd5e/`, `actors-pf2e/` | Empty, one pack per game system |
+| Item | `items-dnd5e/`, `items-pf2e/` | Empty, one pack per game system |
+| Cards, Macro, Playlist, RollTable | `cards/`, `macros/`, `playlists/`, `tables/` | Empty, one pack per document type |
+| JournalEntry, Scene, Adventure | `journals/`, `scenes/`, `adventures/` | A handout, a location and an importable adventure |
+
+To rename a pack, update its source directory, machine name, compiled path and sidebar reference together. The worked example turns the D&D5e Item pack into a spell library. [Pack inventory and rename example](packs-src/README.md#rename-and-fill-a-pack)
 
 ## Required Foundry module
 
@@ -58,9 +71,9 @@ The module ID appears twice in the installed path. The first occurrence identifi
 
 1. **Set the identity.** Edit the ID, title, author, description and repository URLs in `src/module.json`. Set the package name in `package.json`, keep its version aligned with the manifest, then run `npm install --package-lock-only`.
 2. **Rename both media roots.** Under both `images/custom/` and `sounds/custom/`, rename `foundryvtt-module-compendium-template/` to your new module ID. Keep `shared/` for the default collection. If documents already reference media, update their complete paths, including any copies inside Adventure documents. Rebuild and reindex the renamed sources in Moulinette if you use it.
-3. **Configure compendiums.** Give each pack a stable name, document type, ownership and output path in `src/module.json`. For adventures also check `profiles/adventure.json`. Its packs are appended to the base packs, and its folder list describes the complete adventure sidebar. Update the pack labels and folder names shown to the GM.
+3. **Configure compendiums.** Give each pack a stable name, document type, ownership and output path in `src/module.json`. The base manifest also defines the sidebar folders. The adventure overlay in `profiles/adventure.json` adds the Scene Packer entry point and quick-start settings. Update the pack labels and folder names shown to the GM.
 4. **Replace the sample content.** Author one top-level Foundry document per source JSON in `packs-src/<pack-name>/`. File names follow `[MODULE ID]-[SYSTEM ID]-[TYPE]-[OTHER].json`. For the example scene in an `atlas-library` fork, this gives `atlas-library-generic-scene-the-lantern-landing-LsCrossingMap001.json`. Rename the filename prefix when changing the module ID. Preserve an existing document’s `_id`, `_key` and linked IDs when moving it. New documents can be created in Foundry and extracted with `unpack`. [Full filename rules](wiki/authoring.md#name-compendium-json-files)
-5. **Verify the result.** Build your chosen profile and run `npm test`. The example-content tests exercise the supplied scene, journal page and map note. Update those expectations when substituting a different adventure. Import your build into a fresh Foundry world and open the linked media and documents. [Manual checks](wiki/authoring.md#verify-an-installation)
+5. **Verify the result.** Run `npm run check` to test and compile both profiles in fresh directories. The release checks verify the compiled packs declared by your manifest. Import your build into a fresh Foundry world and open the linked media and documents. [Manual checks](wiki/authoring.md#verify-an-installation)
 
 ## Development commands
 
@@ -69,7 +82,8 @@ The module ID appears twice in the installed path. The first occurrence identifi
 | Build or refresh resources | `npm run build` or `npm run build:adventure` |
 | Recompile one pack after editing its source JSON | `npm run pack -- --pack journals --force` |
 | Export an edited adventure to source JSON | `npm run unpack -- --profile adventure --pack adventures --force` |
-| Run integration tests | `npm test` |
+| Run CI checks locally | `npm run check` |
+| Run integration tests only | `npm test` |
 | Prepare installable release assets | `npm run release:prepare` or `npm run release:prepare -- --profile adventure` |
 
 Close the world before running pack commands. A normal build preserves existing development databases. Use `unpack` to bring edits from Foundry back into source before rebuilding the pack with `--force`. Pass `--profile adventure` to target the adventure build's databases.
@@ -79,6 +93,17 @@ Close the world before running pack commands. A normal build preserves existing 
 Release preparation compiles committed or working-tree source in a fresh directory. It writes `artifacts/<profile>/<version>/module.json` and `module.zip`, with the identical manifest inside the ZIP. A populated artifact directory is preserved. Move it aside before preparing the same version again.
 
 To distribute your chosen profile, attach both files to a GitHub release tagged with the exact source version (for example `14.0.0`). Give users the stable manifest URL from the generated `module.json`. If you maintain separate products for both profiles, give each its own module ID and release feed.
+
+## GitHub Actions
+
+| Workflow | Trigger | Result |
+| --- | --- | --- |
+| **Check** | Branch push or manual run | Installs the lockfile with Node from `.nvmrc`, runs the tests, then builds and verifies both profiles in isolation. |
+| **Create Release** | Numeric version tag or manual run | Builds the selected commit, verifies the manifest and ZIP, and creates a draft on a tag push. A manual run publishes the verified release for the selected channel. |
+
+Set `config.foundryReleaseProfile` in `package.json` to `compendium` or `adventure` before tagging. Both triggers read it from the selected commit, so one version delivers the same profile when a draft is resumed. Add a dated section such as `## [14.0.1] - YYYY-MM-DD` with at least one change under `### Added`, `Changed` or another supported category in `CHANGELOG.md`. Use a valid calendar date. The workflow stamps the requested release version and repository URLs into the staged files, preserving the source files.
+
+To verify a workflow package locally, run `npm run release:package -- --tag 14.0.0 --repository OWNER/REPO`, then `npm run verify:package -- --artifacts artifacts --tag 14.0.0 --repository OWNER/REPO`. This produces the manifest, ZIP and release-note sections under `artifacts/`. The standalone `release:prepare` command above is also available for local stable builds. [Check workflow](.github/workflows/check.yml) · [Release workflow](.github/workflows/release.yml)
 
 ## Project background
 

@@ -13,9 +13,45 @@ import { decodeZip } from "../build/zip.js";
 async function fixture(t) {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), "foundry-starter-test-"));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
-  for (const name of ["src", "profiles", "packs-src", "package.json", "LICENSE"]) {
+  for (const name of ["src", "profiles", "packs-src", "package.json", "LICENSE", "CHANGELOG.md", "README.md", "wiki"]) {
     await fs.cp(path.join(PROJECT_ROOT, name), path.join(root, name), { recursive: true });
   }
+  return root;
+}
+
+// These round-trip tests use their own pack names and IDs so authors can rename or replace every starter.
+async function toolingFixture(t) {
+  const root = await fixture(t);
+  const manifestPath = path.join(root, "src/module.json");
+  const manifest = JSON.parse(await fs.readFile(manifestPath, "utf8"));
+  const journal = { _id: "LjCrossingLog001", name: "The Ferrymans Log", pages: [
+    { _id: "LpCrossingLog001", name: "Log", type: "text" },
+  ] };
+  const scene = { _id: "LsCrossingMap001", name: "The Lantern Landing", notes: [
+    { _id: "LnCrossingPin001", pageId: journal.pages[0]._id, entryId: journal._id },
+  ] };
+  const cases = [
+    ["journals", "JournalEntry", "journal-entry-the-ferrymans-log", { ...journal, _key: "!journal!" + journal._id,
+      pages: [{ ...journal.pages[0], _key: "!journal.pages!" + journal._id + "." + journal.pages[0]._id }] }],
+    ["scenes", "Scene", "scene-the-lantern-landing", { ...scene, _key: "!scenes!" + scene._id,
+      notes: [{ ...scene.notes[0], _key: "!scenes.notes!" + scene._id + "." + scene.notes[0]._id }] }],
+    ["adventures", "Adventure", "adventure-voyage", { _id: "LaCrossingAdv001", _key: "!adventures!LaCrossingAdv001",
+      name: "Voyage", scenes: [scene], journal: [journal] }],
+    ["empty", "Macro", null, null],
+  ];
+  manifest.packs = [];
+  delete manifest.relationships.systems;
+  await fs.rm(path.join(root, "packs-src"), { recursive: true });
+  for (const [name, type, slug, doc] of cases) {
+    manifest.packs.push({ name, label: name, type, path: "packs/" + name });
+    const dir = path.join(root, "packs-src", name);
+    await fs.mkdir(dir, { recursive: true });
+    if (doc) await fs.writeFile(path.join(dir, manifest.id + "-generic-" + slug + "-" + doc._id + ".json"), JSON.stringify(doc));
+    else await fs.writeFile(path.join(dir, ".gitkeep"), "");
+  }
+  manifest.packFolders = [{ name: "Test", packs: manifest.packs.map((pack) => pack.name) }];
+  await fs.writeFile(manifestPath, JSON.stringify(manifest));
+  await fs.writeFile(path.join(root, "profiles/adventure.json"), "{}");
   return root;
 }
 
@@ -49,8 +85,7 @@ for (const profile of ["compendium", "adventure"]) {
     assert.deepEqual(get(mapPath), map);
     assert.deepEqual(get(soundPath), sound);
     assert.ok([...files.keys()].every((key) => !key.endsWith("/.gitkeep")));
-    assert.deepEqual(manifest.packs.map((p) => p.name), profile === "adventure"
-      ? ["journals", "scenes", "adventures"] : ["journals", "scenes"]);
+    assert.deepEqual(packaged.packs, manifest.packs);
     assert.deepEqual(manifest.packFolders.flatMap((f) => f.packs).sort(), manifest.packs.map((p) => p.name).sort());
     assert.equal(get("scene-packer.js") !== undefined, profile === "adventure");
     assert.deepEqual(packaged.esmodules, profile === "adventure" ? ["scene-packer.js"] : undefined);
@@ -62,25 +97,28 @@ for (const profile of ["compendium", "adventure"]) {
       await fs.mkdir(path.dirname(full), { recursive: true });
       await fs.writeFile(full, contents);
     }
-    const docs = {};
     for (const pack of manifest.packs) {
       const dir = path.join(installed, manifest.id, pack.path);
-      docs[pack.name] = await unpackOne(dir, path.join(projectRoot, "verify", pack.name));
-    }
-    assert.equal(docs.journals.pages[0].type, "text");
-    assert.equal(docs.scenes.initialLevel, docs.scenes.levels[0]._id);
-    if (docs.adventures) {
-      const { scenes: [scene], journal: [journal] } = docs.adventures;
-      assert.equal(scene.journal, journal._id);
-      assert.equal(scene.notes[0].entryId, journal._id);
-      assert.equal(scene.notes[0].pageId, journal.pages[0]._id);
-      assert.equal(scene.initialLevel, scene.levels[0]._id);
+      const restored = path.join(projectRoot, "verify", pack.name);
+      await extractPack(dir, restored, { clean: true });
+      const expected = [];
+      const source = path.join(projectRoot, "packs-src", pack.name);
+      for (const filename of await fs.readdir(source, { recursive: true })) {
+        if (!filename.endsWith(".json")) continue;
+        const doc = JSON.parse(await fs.readFile(path.join(source, filename), "utf8"));
+        if (doc._key) expected.push(doc._key);
+      }
+      const actual = [];
+      for (const filename of await fs.readdir(restored)) {
+        actual.push(JSON.parse(await fs.readFile(path.join(restored, filename), "utf8"))._key);
+      }
+      assert.deepEqual(actual.sort(), expected.sort(), pack.name);
     }
   });
 }
 
 test("development builds preserve local packs and selected pack/unpack works in both directions", async (t) => {
-  const projectRoot = await fixture(t);
+  const projectRoot = await toolingFixture(t);
   const manifest = await getProfile("adventure", projectRoot);
   const options = { projectRoot, outRoot: "dist/adventure", manifest };
   await buildContent(options);
@@ -103,7 +141,7 @@ test("development builds preserve local packs and selected pack/unpack works in 
 });
 
 test("unpack preserves the example filenames, document IDs and links across all packs", async (t) => {
-  const projectRoot = await fixture(t);
+  const projectRoot = await toolingFixture(t);
   const manifest = await getProfile("adventure", projectRoot);
   const options = { projectRoot, outRoot: "dist/adventure", manifest };
   const jobs = getPackJobs(options);
@@ -111,14 +149,18 @@ test("unpack preserves the example filenames, document IDs and links across all 
   for (const job of jobs) expected.set(job.name, await fs.readdir(job.source));
   await runPacks(options);
   await runPacks({ ...options, action: "unpack", force: true });
-  for (const job of jobs) assert.deepEqual(await fs.readdir(job.source), expected.get(job.name));
+  for (const job of jobs) {
+    const before = expected.get(job.name).filter((name) => name !== ".gitkeep");
+    const after = await fs.readdir(job.source);
+    assert.deepEqual(after, before.length ? before : [".gitkeep"]);
+  }
   await runPacks({ ...options, force: true });
   const adventure = await unpackOne(jobs.find((job) => job.name === "adventures").destination, path.join(projectRoot, "verify"));
   assert.equal(adventure.scenes[0].notes[0].pageId, adventure.journal[0].pages[0]._id);
 });
 
 test("export uses the renamed module ID, handles same-name entries and recognizes pack folders", async (t) => {
-  const projectRoot = await fixture(t);
+  const projectRoot = await toolingFixture(t);
   const manifestPath = path.join(projectRoot, "src/module.json");
   const manifest = await getProfile("compendium", projectRoot);
   manifest.id = "marsh-library";
@@ -151,7 +193,7 @@ test("export uses the renamed module ID, handles same-name entries and recognize
 });
 
 test("unpack takes the system from the pack, then a single module system, then generic", async (t) => {
-  const projectRoot = await fixture(t);
+  const projectRoot = await toolingFixture(t);
   const manifest = await getProfile("adventure", projectRoot);
   manifest.relationships.systems = [{ id: "dnd5e", type: "system" }];
   manifest.packs.find((pack) => pack.name === "journals").system = "pf2e";

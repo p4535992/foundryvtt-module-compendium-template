@@ -17,7 +17,7 @@ export async function getProfile(profile, projectRoot = PROJECT_ROOT) {
     ...base,
     ...extra,
     relationships: { ...base.relationships, ...extra.relationships },
-    packs: [...base.packs, ...extra.packs],
+    packs: [...base.packs, ...(extra.packs ?? [])],
   };
 }
 
@@ -45,7 +45,9 @@ export async function buildContent({ projectRoot = PROJECT_ROOT, outRoot, manife
       filter: (source) => path.basename(source) !== ".gitkeep",
     });
   }
-  await fs.copyFile(path.join(projectRoot, "LICENSE"), path.join(target, "LICENSE"));
+  for (const resource of ["LICENSE", "README.md", "CHANGELOG.md", "wiki"]) {
+    await fs.cp(path.join(projectRoot, resource), path.join(target, resource), { recursive: true });
+  }
   await fs.writeFile(path.join(target, "module.json"), JSON.stringify(manifest, null, 2) + "\n");
   console.log("Built " + target);
   return target;

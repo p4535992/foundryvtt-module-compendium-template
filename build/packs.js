@@ -127,6 +127,9 @@ export async function runPacks({
           log: true,
           transformName: sourceNamer(manifest.id, job.systemId, job.type),
         });
+        if (!(await fs.readdir(job.source)).length) {
+          await fs.writeFile(path.join(job.source, ".gitkeep"), "");
+        }
       }
     } catch (error) {
       throw new Error(

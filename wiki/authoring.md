@@ -6,6 +6,8 @@ Use the compendium profile for independent handouts, locations, tables, items or
 
 The standalone sample scene is an empty landing that can be reused in any world. The native adventure contains its own snapshot of the landing with a journal link and map note. Updating a reference pack does not edit that snapshot. Rebuild the adventure when changing its contents.
 
+The catalog in `src/module.json` is shared by both profiles. Empty Actor and Item packs are provided separately for D&D5e and PF2e. [Pack inventory and customization](../packs-src/README.md)
+
 ## Author a pack in Foundry
 
 1. Give the pack a stable name, label, document type, ownership and `packs/<name>` path in the manifest. Add its name to a sidebar folder and create the matching `packs-src/<name>/` directory. Keep an empty directory in Git with a `.gitkeep` file if the pack has no entries yet.
@@ -77,7 +79,7 @@ To browse the installed media in **Moulinette Media Search**, open the local col
 
 Both profiles require **Library: Scene Packer** version **2.8.13 or later**. Install it in Foundry and enable it in the authoring world and the destination world. Use the adventure profile for the scene-packing steps below. Its integration registers on the GM-only `scenePackerReady` hook, supplies the module ID, title and journal pack names to `ScenePacker.Initialise`, and disables the automatic import prompt.
 
-1. In the authoring world, prepare a scene with its linked documents. Export those documents to the module's packs. When adding actors, declare the matching system-specific Actor pack first.
+1. In the authoring world, prepare a scene with its linked documents. Export those documents to the module's packs. When adding actors, use the matching system-specific Actor starter or declare another Actor pack for that system.
 2. Enable the scene context menu in Scene Packer's settings, then use its **Pack Scene** action for the world scene and select your module when prompted. Export the packed scene to the module's Scene pack, keeping its ID and Scene Packer flags. Consult the library's bundled journals for the detailed authoring steps in your installed version.
 3. Run Scene Packer's **Asset Report** on the scene. Resolve world-only paths before exporting. Close the world and unpack the edited module packs to JSON.
 4. In a separate world with Scene Packer enabled, import the packed scene from its pack and run the unpack action if prompted. Check actual journal pins, token-to-actor links and audio. To use the native sample, import **The Last Crossing** from the Adventure pack instead.
@@ -88,7 +90,7 @@ Both profiles require **Library: Scene Packer** version **2.8.13 or later**. Ins
 
 | In a fresh Foundry 14 world | Expected result |
 | --- | --- |
-| Compendium profile, Scene Packer enabled | Both reference packs open. A player can read the handout. The GM can import the standalone scene. |
+| Compendium profile, Scene Packer enabled | Open the shared packs and those assigned to the active system. Check an empty starter, read the handout as a player and import the standalone scene as GM. |
 | Adventure profile, Scene Packer enabled | The native importer creates the journal and scene. The map note opens the correct journal page. |
 | Adventure profile, GM registration | As GM, inspect `ScenePacker.instances["foundryvtt-module-compendium-template"]` in the console, substituting your module ID after renaming. The registered instance is present. |
 | Published module | Install from the generated manifest in a clean Foundry data directory. Verify the intended packs, links, media and player access. |

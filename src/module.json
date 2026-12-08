@@ -34,6 +34,100 @@
         "PLAYER": "NONE",
         "ASSISTANT": "OWNER"
       }
+    },
+    {
+      "name": "adventures",
+      "label": "Adventures",
+      "path": "packs/adventures",
+      "type": "Adventure",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "actors-dnd5e",
+      "label": "Actors (D&D5e)",
+      "type": "Actor",
+      "path": "packs/actors-dnd5e",
+      "system": "dnd5e",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "items-dnd5e",
+      "label": "Items (D&D5e)",
+      "type": "Item",
+      "path": "packs/items-dnd5e",
+      "system": "dnd5e",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "actors-pf2e",
+      "label": "Actors (PF2e)",
+      "type": "Actor",
+      "path": "packs/actors-pf2e",
+      "system": "pf2e",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "items-pf2e",
+      "label": "Items (PF2e)",
+      "type": "Item",
+      "path": "packs/items-pf2e",
+      "system": "pf2e",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "cards",
+      "label": "Card Decks",
+      "type": "Cards",
+      "path": "packs/cards",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "macros",
+      "label": "Macros",
+      "type": "Macro",
+      "path": "packs/macros",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "playlists",
+      "label": "Playlists",
+      "type": "Playlist",
+      "path": "packs/playlists",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "tables",
+      "label": "Roll Tables",
+      "type": "RollTable",
+      "path": "packs/tables",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      }
     }
   ],
   "packFolders": [
@@ -42,7 +136,16 @@
       "sorting": "a",
       "packs": [
         "journals",
-        "scenes"
+        "scenes",
+        "adventures",
+        "actors-dnd5e",
+        "items-dnd5e",
+        "actors-pf2e",
+        "items-pf2e",
+        "cards",
+        "macros",
+        "playlists",
+        "tables"
       ]
     }
   ],
