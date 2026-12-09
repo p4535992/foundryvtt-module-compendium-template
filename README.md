@@ -2,10 +2,10 @@
 
 Use this template to publish a content library or an importable adventure for Foundry VTT 14. Both profiles work with system-neutral content. The included scene, journal and short adventure form a working example you can replace.
 
-| Profile | Build command | Installed content |
-| --- | --- | --- |
-| Compendium | `npm run build` | All declared packs, including the native Adventure pack. This profile loads no module scripts. |
-| Adventure | `npm run build:adventure` | The same pack catalog, with Scene Packer registration and Foundry quick-start adventures at world creation. |
+| Profile    | Build command             | Installed content                                                                                           |
+| ---------- | ------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Compendium | `npm run build`           | All declared packs, including the native Adventure pack. This profile loads no module scripts.              |
+| Adventure  | `npm run build:adventure` | The same pack catalog, with Scene Packer registration and Foundry quick-start adventures at world creation. |
 
 ## Starter packs
 
@@ -25,7 +25,7 @@ In the adventure profile, the GM can use **Pack Scene** to prepare a scene with 
 
 ## Build and open the sample
 
-1. Install Node.js 24.14.1 or later in the 24.x line. From the repository directory, run `npm ci`.
+1. Install Node.js 24.14.1 or later in the 24.x line. From the repository directory, run `npm ci` to install dependencies and enable Prettier on staged files before each local commit.
 2. Run the build command for your profile. The compendium output is `dist/<module-id>/`. The adventure output is `dist/adventure/<module-id>/`.
 3. With Foundry stopped, copy that output folder to `Data/modules/<module-id>/` in your Foundry user data directory. For a development link, copy `foundryconfig.example.json` to `foundryconfig.json`, set the absolute `dataPath` and run `npm run link` or `npm run link -- --profile adventure`. Install one profile at a time because they share the same module ID.
 4. Open a test world as GM, enable **Library: Scene Packer** and **Foundry VTT Content Template** in **Manage Modules**, then open **Compendium Packs**.
@@ -81,14 +81,14 @@ With the module ID `atlas-library`, the installed token path is `modules/atlas-l
 
 ## Development commands
 
-| Task | Command |
-| --- | --- |
-| Build or refresh resources | `npm run build` or `npm run build:adventure` |
-| Recompile one pack after editing its source JSON | `npm run pack -- --pack journals-generic --force` |
-| Export an edited adventure to source JSON | `npm run unpack -- --profile adventure --pack adventures-generic --force` |
-| Run CI checks locally | `npm run check` |
-| Run integration tests only | `npm test` |
-| Prepare installable release assets | `npm run release:prepare` or `npm run release:prepare -- --profile adventure` |
+| Task                                             | Command                                                                       |
+| ------------------------------------------------ | ----------------------------------------------------------------------------- |
+| Build or refresh resources                       | `npm run build` or `npm run build:adventure`                                  |
+| Recompile one pack after editing its source JSON | `npm run pack -- --pack journals-generic --force`                             |
+| Export an edited adventure to source JSON        | `npm run unpack -- --profile adventure --pack adventures-generic --force`     |
+| Run CI checks locally                            | `npm run check`                                                               |
+| Run integration tests only                       | `npm test`                                                                    |
+| Prepare installable release assets               | `npm run release:prepare` or `npm run release:prepare -- --profile adventure` |
 
 Close the world before running pack commands. A normal build preserves existing development databases. Use `unpack` to bring edits from Foundry back into source before rebuilding the pack with `--force`. Pass `--profile adventure` to target the adventure build's databases.
 
@@ -100,12 +100,12 @@ To distribute your chosen profile, attach both files to a GitHub release tagged 
 
 ## GitHub Actions
 
-| Workflow | Trigger | Result |
-| --- | --- | --- |
-| **Check** | Branch push or manual run | Installs the lockfile with Node from `.nvmrc`, runs the tests, then builds and verifies both profiles in isolation. |
-| **Create Release** | Numeric version tag or manual run | Builds the selected commit, verifies the manifest and ZIP, and creates a draft on a tag push. A manual run publishes the verified release for the selected channel. |
+| Workflow           | Trigger    | Result                                                                                                                          |
+| ------------------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| **Check**          | Manual run | Installs the lockfile with Node from `.nvmrc`, runs the tests, then builds and verifies both profiles in isolation.             |
+| **Create Release** | Manual run | Runs the checks, builds the selected commit, verifies the manifest and ZIP, and publishes the release for the selected channel. |
 
-Set `config.foundryReleaseProfile` in `package.json` to `compendium` or `adventure` before tagging. Both triggers read it from the selected commit, so one version delivers the same profile when a draft is resumed. Add a dated section such as `## [14.0.1] - YYYY-MM-DD` with at least one change under `### Added`, `Changed` or another supported category in `CHANGELOG.md`. Use a valid calendar date. The workflow stamps the requested release version and repository URLs into the staged files, preserving the source files.
+Set `config.foundryReleaseProfile` in `package.json` to `compendium` or `adventure` before starting **Create Release**. The workflow reads the profile from the selected commit. Add a dated section such as `## [14.0.1] - YYYY-MM-DD` with at least one change under `### Added`, `Changed` or another supported category in `CHANGELOG.md`. Use a valid calendar date. The workflow stamps the requested release version and repository URLs into the staged files, preserving the source files.
 
 The **Check release notes in CHANGELOG.md** step runs before dependency installation. If it fails, open the run summary for the expected heading. For a manual release, commit the corrected notes and start a new run from that branch. Retrying the old run uses its original commit.
 

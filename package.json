@@ -18,12 +18,19 @@
     "test": "node --test",
     "check": "npm test && node build/check-content.js",
     "release:package": "node build/release.js",
-    "verify:package": "node build/verify-package.js"
+    "verify:package": "node build/verify-package.js",
+    "format:staged": "lint-staged",
+    "prepare": "node build/install-git-hooks.js"
   },
   "devDependencies": {
-    "@foundryvtt/foundryvtt-cli": "3.0.5"
+    "@foundryvtt/foundryvtt-cli": "3.0.5",
+    "lint-staged": "17.7.0",
+    "prettier": "3.8.3"
   },
   "config": {
     "foundryReleaseProfile": "compendium"
+  },
+  "lint-staged": {
+    "*": "prettier --write --ignore-unknown"
   }
 }
