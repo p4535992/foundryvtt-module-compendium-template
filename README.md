@@ -23,6 +23,8 @@ Both profiles require **Library: Scene Packer** (`scene-packer`, version **2.8.1
 
 In the adventure profile, the GM can use **Pack Scene** to prepare a scene with linked journals, actors or playlists, and **Asset Report** to check its media paths before distribution. The template registers the adventure module and its journal packs when Scene Packer signals it is ready. Both profiles can distribute their assets using the Moulinette folder layout. Installing Moulinette Media Search is optional. [Scene Packer authoring steps](wiki/authoring.md#use-scene-packer-with-individual-scenes)
 
+Both profiles include a **Reset settings to default** button for GMs under **Configure Settings → your module**. It appears when the module registers a visible setting (`config: true`) during initialization or setup. Confirming restores the module’s visible world settings and the current user’s personal preferences.
+
 ## Build and open the sample
 
 1. Install Node.js 24.14.1 or later in the 24.x line. From the repository directory, run `npm ci` to install dependencies and enable Prettier on staged files before each local commit.
@@ -73,7 +75,7 @@ With the module ID `atlas-library`, the installed token path is `modules/atlas-l
 
 ## Start a new module from this repository
 
-1. **Set the identity.** Edit the ID, title, author, description and repository URLs in `src/module.json`. Set the package name in `package.json`, keep its version aligned with the manifest, then run `npm install --package-lock-only`.
+1. **Set the identity.** Edit the ID, title, author, description and repository URLs in `src/module.json`. Use the same module ID for the top-level translation key in `src/lang/en.json`. Set the package name in `package.json`, keep its version aligned with the manifest, then run `npm install --package-lock-only`.
 2. **Rename both media roots.** Under both `src/assets/images/custom/` and `src/assets/sounds/custom/`, rename `foundryvtt-module-compendium-template/` to your new module ID. Keep `shared/` for the default collection. If documents already reference media, update their complete paths, including any copies inside Adventure documents. Rebuild and reindex the renamed sources in Moulinette if you use it.
 3. **Configure compendiums.** Choose the packs for your module. For each one, match its directory in `packs-src/` to its short ID in `packs[].name`, the directory under `packs/` in `packs[].path`, and the sidebar entry in `packFolders[].packs`. Keep the system suffix aligned with the pack’s `system` field. Set labels and ownership for the GM. If existing documents link to a renamed pack, update their compendium UUIDs, including any copies inside Adventure documents.
 4. **Replace the sample content.** Author one top-level Foundry document per source JSON in `packs-src/<pack-name>/`. File names follow `[MODULE ID]-[TYPE]-[SYSTEM ID]-[OTHER].json`. Use `generic` for documents in a pack shared across systems. For the example scene in an `atlas-library` fork, this gives `atlas-library-scene-generic-the-lantern-landing-LsCrossingMap001.json`. Rename the filename prefix when changing the module ID. Preserve an existing document’s `_id`, `_key` and linked IDs when moving it. New documents can be created in Foundry and extracted with `unpack`. [Full filename rules](wiki/authoring.md#name-compendium-json-files)

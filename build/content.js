@@ -16,6 +16,7 @@ export async function getProfile(profile, projectRoot = PROJECT_ROOT) {
   return {
     ...base,
     ...extra,
+    esmodules: [...(base.esmodules ?? []), ...(extra.esmodules ?? [])],
     relationships: { ...base.relationships, ...extra.relationships },
     packs: [...base.packs, ...(extra.packs ?? [])],
   };

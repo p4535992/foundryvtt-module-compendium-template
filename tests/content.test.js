@@ -88,7 +88,11 @@ for (const profile of ["compendium", "adventure"]) {
     assert.deepEqual(packaged.packs, manifest.packs);
     assert.deepEqual(manifest.packFolders.flatMap((f) => f.packs).sort(), manifest.packs.map((p) => p.name).sort());
     assert.equal(get("scene-packer.js") !== undefined, profile === "adventure");
-    assert.deepEqual(packaged.esmodules, profile === "adventure" ? ["scene-packer.js"] : undefined);
+    assert.deepEqual(packaged.esmodules,
+      profile === "adventure" ? ["settings-reset.js", "scene-packer.js"] : ["settings-reset.js"]);
+    assert.ok(get("settings-reset.js"));
+    const english = packaged.languages.find((language) => language.lang === "en");
+    assert.ok(JSON.parse(get(english.path))[manifest.id].Settings.Reset.Label);
     const installed = path.join(projectRoot, "installed");
     for (const [file, contents] of files) {
       assert.ok(file.startsWith(manifest.id + "/"));

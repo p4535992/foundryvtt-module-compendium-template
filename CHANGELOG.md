@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- GMs can restore the module’s visible settings to their registered defaults from Configure Settings after confirming the reset.
+
 ## [14.1.2] - 2026-12-08
 
 ### Added
