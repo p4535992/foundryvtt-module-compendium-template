@@ -33,6 +33,13 @@ Both profiles include a **Reset settings to default** button for GMs under **Con
 4. Open a test world as GM, enable **Library: Scene Packer** and **Foundry VTT Content Template** in **Manage Modules**, then open **Compendium Packs**.
 5. For the adventure profile, open **Adventures → The Last Crossing → Import Adventure**. Open the imported scene **The Lantern Landing** and double-click its map note. It opens the **Last crossing** page of **The Ferryman’s Log**. Re-importing an adventure can replace world documents with matching IDs.
 
+## Filename guidelines
+
+These conventions apply to files under `src/`.
+
+- **Source files** use lowercase letters and hyphens between words, as in `settings-reset.js`.
+- **Images, video, audio and other assets** should have filenames without whitespace. When an asset naming convention calls for it, replace spaces with underscores, as in `tavern_ambience.ogg`. Keep role suffixes such as `_PRT` and `_TKN`.
+
 ## Where to put media
 
 Replace `<module-id>` with the `id` in `src/module.json`. The two `custom/` paths follow Moulinette’s publisher and pack layout. This template uses the module ID as publisher and `shared` as the collection. Inside it, choose a folder by how Foundry uses the file.
