@@ -1,6 +1,6 @@
 # Foundry VTT Compendium and Adventure Template
 
-Use this template to publish a content library or an importable adventure for Foundry VTT 14. Both profiles work with system-neutral content. The included scene, journal and short adventure form a working example you can replace.
+Use this template to publish a content library or an importable adventure for Foundry VTT. Both profiles work with system-neutral content. The included scene, journal and short adventure form a working example you can replace.
 
 | Profile    | Build command             | Installed content                                                                                           |
 | ---------- | ------------------------- | ----------------------------------------------------------------------------------------------------------- |
