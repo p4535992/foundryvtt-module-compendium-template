@@ -9,6 +9,8 @@
     "node": ">=24.14.1 <25"
   },
   "scripts": {
+    "docs": "typedoc --options typedoc.json --treatWarningsAsErrors false",
+    "docs:check": "typedoc --options typedoc.json",
     "build": "node build/content.js build",
     "build:adventure": "node build/content.js build --profile adventure",
     "pack": "node build/content.js pack",
@@ -16,13 +18,15 @@
     "link": "node build/content.js link",
     "release:prepare": "node build/content.js release",
     "test": "node --test",
-    "check": "npm test && node build/check-content.js",
+    "check": "npm run docs:check && npm test && node build/check-content.js",
     "release:package": "node build/release.js",
     "verify:package": "node build/verify-package.js",
     "format:staged": "lint-staged",
     "prepare": "node build/install-git-hooks.js"
   },
   "devDependencies": {
+    "typescript": "5.9.3",
+    "typedoc": "0.28.15",
     "@foundryvtt/foundryvtt-cli": "3.0.5",
     "lint-staged": "17.7.0",
     "prettier": "3.8.3"

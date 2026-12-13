@@ -1,0 +1,16 @@
+{
+  "entryPoints": ["src", "build"],
+  "entryPointStrategy": "expand",
+  "tsconfig": "jsconfig.typedoc.json",
+  "out": ".generated/reference",
+  "name": "Compendium and Adventure developer reference",
+  "readme": "wiki/authoring.md",
+  "githubPages": false,
+  "treatWarningsAsErrors": true,
+  "disableSources": true,
+  "validation": {
+    "notDocumented": true
+  },
+  "requiredToBeDocumented": ["Class", "Function", "Method", "Accessor"],
+  "excludeExternals": true
+}
