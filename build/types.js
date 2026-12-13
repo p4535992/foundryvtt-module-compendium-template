@@ -1,12 +1,18 @@
 /** @typedef {{dataPath?: string}} FoundryConfig */
 /** @typedef {{id: string, title: string, version: string, packs: {name: string, path: string, type: string, system?: string | null}[], relationships?: {systems?: {id: string}[]}}} Manifest */
 /** @typedef {Map<string, Buffer>} PackageFiles */
-/** @typedef {(doc: {_id: string, name?: string}, context: {documentType?: string}) => string} DocumentFilename */
-/** @callback PackOperation
- * @param {string} source
- * @param {string} destination
- * @param {{recursive?: boolean, log?: boolean, clean?: boolean, omitVolatile?: boolean, transformName?: DocumentFilename}} options
- * @returns {Promise<unknown>}
+/**
+ * @callback DocumentFilename - Choose the source filename for a document extracted from a compendium.
+ * @param {{_id: string, name?: string}} doc - Foundry document being extracted.
+ * @param {{documentType?: string}} context - Pack metadata used to identify the document type.
+ * @returns {string} Filename to use for the extracted document.
+ */
+/**
+ * @callback PackOperation - Compile editable sources into a pack or extract a pack back into editable documents.
+ * @param {string} source - Directory containing the input documents or compiled pack.
+ * @param {string} destination - Directory to receive the compiled pack or extracted documents.
+ * @param {{recursive?: boolean, log?: boolean, clean?: boolean, omitVolatile?: boolean, transformName?: DocumentFilename}} options - Foundry CLI options for this operation.
+ * @returns {Promise<unknown>} Resolves when the CLI finishes writing the destination.
  */
 /**
  * Input staged for a release.

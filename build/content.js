@@ -8,6 +8,14 @@ import { getPackJobs, runPacks } from "./packs.js";
 import { linkModule } from "./link.js";
 import { encodeZip } from "./zip.js";
 
+/** @import { Manifest } from "./types.js" */
+
+/**
+ * Load the base compendium manifest or merge in the Adventure profile's modules, relationships, and packs.
+ * @param {"compendium" | "adventure"} profile - Content profile to build.
+ * @param {string} [projectRoot] - Project containing the source manifest and the Adventure profile.
+ * @returns {Promise<Manifest>} Manifest used to build the selected profile.
+ */
 export async function getProfile(profile, projectRoot = PROJECT_ROOT) {
   const base = readManifest(projectRoot);
   if (profile === "compendium") return base;
