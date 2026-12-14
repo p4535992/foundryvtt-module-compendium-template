@@ -54,7 +54,7 @@ In your authoring world, select an unlocked module pack that matches the documen
 
 ## Organize media
 
-Place images in `src/assets/images/custom/<module-id>/<collection>/` and audio in `src/assets/sounds/custom/<module-id>/<collection>/`. This follows Moulinette’s publisher and pack layout. Use the module ID from `src/module.json` and keep `shared` for files used throughout the module. Empty categories contain a tracked `.gitkeep`. [Media directory tree](../README.md#where-to-put-media) · [Moulinette local media layout](https://github.com/SvenWerlen/moulinette-core/blob/main/docs/README.md#how-to-bring-my-assets-and-let-moulinette-manage-them)
+Place images in `src/assets/images/custom/<module-id>/<collection>/` and audio in `src/assets/sounds/custom/<module-id>/<collection>/`. This follows Moulinette’s publisher and pack layout. Use the module ID from `src/module.json` and keep `shared` for files used throughout the module. Empty categories contain a tracked `.gitkeep`. [Media directory tree](development.md#where-to-put-media) · [Moulinette local media layout](https://github.com/SvenWerlen/moulinette-core/blob/main/docs/README.md#how-to-bring-my-assets-and-let-moulinette-manage-them)
 
 For example, store `ferry-bell.ogg` in `src/assets/sounds/custom/atlas-library/shared/effects/`. Build the module, then select `modules/atlas-library/assets/sounds/custom/atlas-library/shared/effects/ferry-bell.ogg` in the Foundry playlist. Both profiles preserve that path.
 
