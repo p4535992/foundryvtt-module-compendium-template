@@ -2,9 +2,15 @@
 
 ## [Unreleased]
 
+## [14.1.3] - 2026-12-18
+
 ### Added
 
 - GMs can restore the module’s visible settings to their registered defaults from Configure Settings after confirming the reset.
+
+### Changed
+
+- The check and release workflows use Node.js 24.24.0 and npm 11.21.3 for reproducible installs from the committed lockfile.
 
 ## [14.1.2] - 2026-12-08
 

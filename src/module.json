@@ -2,7 +2,7 @@
   "id": "foundryvtt-module-compendium-template",
   "title": "Foundry VTT Content Template",
   "description": "A system-neutral Foundry VTT content starter with original journals and scenes.",
-  "version": "14.0.0",
+  "version": "14.1.3",
   "compatibility": {
     "minimum": "14",
     "verified": "14",
