@@ -31,7 +31,7 @@ Use the pack’s display label for the text a GM sees in Foundry. [Pack inventor
 
 Both profiles require Library: Scene Packer 2.8.13 or later, declared in `src/module.json` under `relationships.requires`. The adventure profile registers its module and journal packs when Scene Packer is ready.
 
-1. Install Node.js 24.14.1 or later in the 24.x line. In the repository root, run `npm ci` to install dependencies and enable formatting of staged files before each local commit.
+1. Use Node.js from `.nvmrc` and the npm version in the `packageManager` field of `package.json`. In the repository root, run `npm ci` to install dependencies and enable formatting of staged files before each local commit.
 2. Run the command for your [build profile](#build-profiles). The compendium output is `dist/<module-id>/`. The adventure output is `dist/adventure/<module-id>/`.
 3. With Foundry stopped, copy that output folder to `Data/modules/<module-id>/`. To link the output instead, copy `foundryconfig.example.json` to `foundryconfig.json`, set the absolute `dataPath` and run `npm run link` or `npm run link -- --profile adventure`. Install one profile at a time because they share the same module ID.
 4. Enable Scene Packer and the module in a test world. Open **Compendium Packs** and check the journal and scene. With the adventure profile, [try the sample adventure](../README.md#try-the-sample-adventure) and verify the map note.

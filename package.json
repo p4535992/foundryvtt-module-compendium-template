@@ -8,6 +8,7 @@
   "engines": {
     "node": ">=24.14.1 <25"
   },
+  "packageManager": "npm@11.21.3",
   "scripts": {
     "docs": "typedoc --options typedoc.json --treatWarningsAsErrors false",
     "docs:check": "typedoc --options typedoc.json",
