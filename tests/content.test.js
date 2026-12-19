@@ -16,6 +16,8 @@ async function fixture(t) {
   for (const name of ["src", "profiles", "packs-src", "package.json", "LICENSE", "CHANGELOG.md", "README.md", "wiki"]) {
     await fs.cp(path.join(PROJECT_ROOT, name), path.join(root, name), { recursive: true });
   }
+  await fs.mkdir(path.join(root, "src", "tests"), { recursive: true });
+  await fs.writeFile(path.join(root, "src", "tests", "fixture.json"), "{}");
   return root;
 }
 
@@ -74,6 +76,7 @@ for (const profile of ["compendium", "adventure"]) {
     await fs.writeFile(path.join(projectRoot, "src", mapPath), map);
     const release = await releaseContent({ projectRoot, profile, manifest });
     const files = decodeZip(await fs.readFile(path.join(release, "module.zip")));
+    assert.ok([...files.keys()].every((name) => !name.startsWith(manifest.id + "/wiki/")));
     const get = (name) => files.get(manifest.id + "/" + name);
     assert.deepEqual(get("module.json"), await fs.readFile(path.join(release, "module.json")));
     const packaged = JSON.parse(get("module.json"));
@@ -81,7 +84,10 @@ for (const profile of ["compendium", "adventure"]) {
     const dependency = packaged.relationships.requires.find((entry) => entry.id === "scene-packer");
     assert.deepEqual(dependency, { id: "scene-packer", type: "module", compatibility: { minimum: "2.8.13" } });
     assert.ok(!packaged.relationships.recommends?.some((entry) => entry.id === "scene-packer"));
-    assert.ok(get("LICENSE"));
+    for (const name of ["LICENSE", "README.md", "CHANGELOG.md", "THIRD_PARTY_NOTICES.md"]) {
+      assert.equal(get(name), undefined);
+    }
+    assert.ok([...files.keys()].every((name) => !name.includes("/tests/") && !name.includes("/packs-src/")));
     assert.deepEqual(get(mapPath), map);
     assert.deepEqual(get(soundPath), sound);
     assert.ok([...files.keys()].every((key) => !key.endsWith("/.gitkeep")));

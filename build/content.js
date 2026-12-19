@@ -3,6 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { PROJECT_ROOT, isMain, readManifest, reportError } from "./config.js";
+import { EXCLUDED_DIRECTORIES } from "./verify-package.js";
 import { cleanModuleDirectory } from "./clean.js";
 import { getPackJobs, runPacks } from "./packs.js";
 import { linkModule } from "./link.js";
@@ -47,15 +48,12 @@ export async function buildContent({ projectRoot = PROJECT_ROOT, outRoot, manife
   }
   const src = path.join(projectRoot, "src");
   for (const entry of await fs.readdir(src, { withFileTypes: true })) {
-    if (entry.name === "module.json" || entry.name === "packs") continue;
+    if (entry.name === "module.json" || entry.name === "packs" || EXCLUDED_DIRECTORIES.has(entry.name)) continue;
     if (entry.name === "scene-packer.js" && !manifest.esmodules?.includes(entry.name)) continue;
     await fs.cp(path.join(src, entry.name), path.join(target, entry.name), {
       recursive: true,
-      filter: (source) => path.basename(source) !== ".gitkeep",
+      filter: (source) => path.basename(source) !== ".gitkeep" && !EXCLUDED_DIRECTORIES.has(path.basename(source)),
     });
-  }
-  for (const resource of ["LICENSE", "README.md", "CHANGELOG.md", "wiki"]) {
-    await fs.cp(path.join(projectRoot, resource), path.join(target, resource), { recursive: true });
   }
   await fs.writeFile(path.join(target, "module.json"), JSON.stringify(manifest, null, 2) + "\n");
   console.log("Built " + target);
