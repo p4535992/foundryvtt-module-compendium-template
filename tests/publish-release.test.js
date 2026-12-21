@@ -60,7 +60,15 @@ function artifactFixture(t, version = VERSION) {
     repository: REPOSITORY,
     projectRoot: root,
   });
-  return { version, channel: "stable", commit: COMMIT, repository: REPOSITORY, artifactDirectory, projectRoot: root };
+  return {
+    version,
+    channel: "stable",
+    commit: COMMIT,
+    repository: REPOSITORY,
+    moduleDirectory,
+    artifactDirectory,
+    projectRoot: root,
+  };
 }
 
 function missing() {
@@ -194,6 +202,17 @@ function fakeApi({
   };
   return { api, calls, state, mutations: () => calls.filter((call) => call.method !== "GET") };
 }
+
+test("packaging preserves the previous release when the requested version has no changelog entry", (t) => {
+  const input = artifactFixture(t);
+  const names = ["module.json", "module.zip", "install-section.md", "changelog-section.md"];
+  const previous = names.map((name) => fs.readFileSync(path.join(input.artifactDirectory, name)));
+
+  assert.throws(() => packageExistingDirectory({ ...input, tag: "99.98.97" }), /exactly one section/u);
+  for (const [index, name] of names.entries()) {
+    assert.deepEqual(fs.readFileSync(path.join(input.artifactDirectory, name)), previous[index], name);
+  }
+});
 
 test("a tag push leaves a verified draft that manual publication can resume", async (t) => {
   const input = artifactFixture(t);

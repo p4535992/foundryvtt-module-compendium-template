@@ -34,12 +34,15 @@ export const CHANGELOG_SECTION_END = "<!-- foundry-module-template:changelog:end
 const ARTIFACT_NAMES = ["module.json", "module.zip", "install-section.md", "changelog-section.md"];
 
 /**
- * Prepare the dedicated asset directory outside the packaged module.
+ * Validate the release notes before clearing previous artifacts.
  * @param {string} directory
- * @param {string} moduleDirectory
+ * @param {string} projectRoot
+ * @param {string} tag
+ * @param {string} [moduleDirectory]
  * @returns {string}
  */
-function prepareArtifactDirectory(directory, moduleDirectory) {
+function prepareArtifactDirectory(directory, projectRoot, tag, moduleDirectory) {
+  extractChangelogEntry(fs.readFileSync(path.join(projectRoot, "CHANGELOG.md"), "utf8"), tag);
   const output = path.resolve(directory);
   if (moduleDirectory) {
     const relative = path.relative(path.resolve(moduleDirectory), output);
@@ -199,7 +202,7 @@ export function packageExistingDirectory({
 }) {
   const { version } = parseReleaseTag(tag);
   const urls = releaseUrls(repository, tag);
-  const output = prepareArtifactDirectory(artifactDirectory, moduleDirectory);
+  const output = prepareArtifactDirectory(artifactDirectory, projectRoot, tag, moduleDirectory);
   const files = collectModuleFiles(moduleDirectory);
   if (!files.has("module.json")) throw new Error("Built module.json is missing.");
   const manifest = JSON.parse(files.get("module.json").toString("utf8"));
