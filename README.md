@@ -1,5 +1,8 @@
 # Foundry VTT Compendium and Adventure Template
 
+> [!NOTE]
+> Please [report any issues or feature requests here](https://github.com/p4535992/foundryvtt-module-compendium-template/issues)!
+
 <!--
 Maintainers and AI assistants, keep this README focused on using the module.
 Follow wiki/development.md#readme-guidelines for all projects based on this template.
