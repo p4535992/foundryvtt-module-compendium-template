@@ -132,7 +132,7 @@ jobs:
       - name: Install the locked dependencies
         run: npm ci
 
-      - name: Check source, tests, both profiles, and distribution
+      - name: Check source, tests, build, and distribution
         run: npm run check
 
       - name: Prepare the isolated release package

@@ -36,6 +36,19 @@ Both profiles require Library: Scene Packer 2.8.13 or later, declared in `src/mo
 3. With Foundry stopped, copy that output folder to `Data/modules/<module-id>/`. To link the output instead, copy `foundryconfig.example.json` to `foundryconfig.json`, set the absolute `dataPath` and run `npm run link` or `npm run link -- --profile adventure`. Install one profile at a time because they share the same module ID.
 4. Enable Scene Packer and the module in a test world. Open **Compendium Packs** and check the journal and scene. With the adventure profile, [try the sample adventure](../README.md#try-the-sample-adventure) and verify the map note.
 
+## Watch static files
+
+Build the selected profile once, then start its watcher from the project root.
+
+| Profile    | Initial build             | Watch for changes         |
+| ---------- | ------------------------- | ------------------------- |
+| Compendium | `npm run build`           | `npm run watch`           |
+| Adventure  | `npm run build:adventure` | `npm run watch:adventure` |
+
+While the watcher runs, edits, additions and deletions under `src/assets`, `src/lang`, `src/styles` and `src/templates` update that profile’s output. Reload Foundry to see the changes. A linked installation uses this output directly. If you installed a separate copy, update it manually.
+
+Stop with Ctrl+C. Rebuild after changing the manifest, JavaScript or profile, or to pick up changes made while the watcher was stopped. The watcher never compiles or unpacks databases. Use the pack commands with the world closed when you change `packs-src`.
+
 ## Start a new module from this repository
 
 1. **Set the identity.** Edit the ID, title, author, description and repository URLs in `src/module.json`. Use the same module ID for the top-level translation key in `src/lang/en.json`. Set the package name in `package.json`, keep its version aligned with the manifest, then run `npm install --package-lock-only`.
@@ -110,6 +123,8 @@ Close the world before running pack commands. A normal build preserves existing 
 Release preparation compiles committed or working-tree source in a fresh directory. It writes `artifacts/<profile>/<version>/module.json` and `module.zip`, with the identical manifest inside the ZIP. A populated artifact directory is preserved. Move it aside before preparing the same version again.
 
 To distribute your chosen profile, attach both files to a GitHub release tagged with the exact source version (for example `14.0.0`). Give users the stable manifest URL from the generated `module.json`. If you maintain separate products for both profiles, give each its own module ID and release feed.
+
+Run `npm run check:workflows` to validate the local GitHub Actions files against `package.json` without contacting GitHub. The check also runs during `npm test`. Use `npm run check:dist` to compile and verify both profiles in temporary directories.
 
 ## GitHub Actions
 

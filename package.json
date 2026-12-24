@@ -14,23 +14,28 @@
     "docs:check": "typedoc --options typedoc.json",
     "build": "node build/content.js build",
     "build:adventure": "node build/content.js build --profile adventure",
+    "watch": "node build/watch.js",
+    "watch:adventure": "node build/watch.js --profile adventure",
     "pack": "node build/content.js pack",
     "unpack": "node build/content.js unpack",
     "link": "node build/content.js link",
     "release:prepare": "node build/content.js release",
     "test": "node --test",
-    "check": "npm run docs:check && npm test && node build/check-content.js",
+    "check": "npm run docs:check && npm test && npm run check:dist",
+    "check:dist": "node build/check-content.js",
+    "check:workflows": "node --test tests/workflows.test.js",
     "release:package": "node build/release.js",
     "verify:package": "node build/verify-package.js",
     "format:staged": "lint-staged",
     "prepare": "node build/install-git-hooks.js"
   },
   "devDependencies": {
-    "typescript": "5.9.3",
-    "typedoc": "0.28.15",
     "@foundryvtt/foundryvtt-cli": "3.0.5",
     "lint-staged": "17.7.0",
-    "prettier": "3.8.3"
+    "prettier": "3.8.3",
+    "typedoc": "0.28.15",
+    "typescript": "5.9.3",
+    "yaml": "2.9.1"
   },
   "config": {
     "foundryReleaseProfile": "compendium"

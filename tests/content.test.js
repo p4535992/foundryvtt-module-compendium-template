@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { EventEmitter, once } from "node:events";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -8,6 +9,7 @@ import { extractPack } from "@foundryvtt/foundryvtt-cli";
 import { PROJECT_ROOT } from "../build/config.js";
 import { buildContent, getProfile, releaseContent } from "../build/content.js";
 import { getPackJobs, runPacks } from "../build/packs.js";
+import { watchContent } from "../build/watch.js";
 import { decodeZip } from "../build/zip.js";
 
 async function fixture(t) {
@@ -243,3 +245,60 @@ test("Scene Packer registers the active module and its journal packs on the GM r
   ready({ Initialise: (options) => calls.push(options) });
   assert.deepEqual(calls, [{ moduleName: id, adventureName: module.title, journalPacks: [id + ".lore"], allowImportPrompts: false }]);
 });
+
+for (const profile of ["compendium", "adventure"]) {
+  test(profile + " watcher updates static resources and leaves installed packs alone", async (t) => {
+    const projectRoot = await fixture(t);
+    const outRoot = profile === "adventure" ? "dist/adventure" : "dist";
+    const manifest = await getProfile(profile, projectRoot);
+    await assert.rejects(watchContent({ projectRoot, profile }), /Build the selected profile/);
+    const target = await buildContent({ projectRoot, outRoot, manifest });
+    const pack = path.join(target, manifest.packs[0].path);
+    const current = await fs.readFile(path.join(pack, "CURRENT"));
+    const sentinel = path.join(pack, "live-edit");
+    await fs.writeFile(sentinel, "world edit");
+    const extra = path.join(target, "assets/local.txt");
+    await fs.writeFile(extra, "local");
+    const events = new EventEmitter();
+    const errors = [];
+    const close = await watchContent({
+      projectRoot, profile,
+      onChange: () => events.emit("settled"),
+      onError(error) {
+        errors.push(error);
+        events.emit("settled");
+      },
+    });
+    async function sync(change) {
+      const settled = once(events, "settled", { signal: AbortSignal.timeout(4000) });
+      await Promise.all([settled, change()]);
+      assert.deepEqual(errors, []);
+    }
+    try {
+      const source = path.join(projectRoot, "src");
+      const file = path.join(source, "assets/example.txt");
+      const copied = path.join(target, "assets/example.txt");
+      await fs.writeFile(path.join(source, "tests/ignore.txt"), "ignore");
+      await fs.writeFile(path.join(source, "assets/.gitkeep"), "");
+      await sync(() => fs.writeFile(file, "first"));
+      assert.equal(await fs.readFile(copied, "utf8"), "first");
+      await sync(() => fs.writeFile(file, "updated"));
+      assert.equal(await fs.readFile(copied, "utf8"), "updated");
+      await sync(() => fs.unlink(file));
+      await assert.rejects(fs.stat(copied), { code: "ENOENT" });
+      await sync(() => fs.writeFile(path.join(source, "lang/test.json"), "{}"));
+      assert.equal(await fs.readFile(path.join(target, "lang/test.json"), "utf8"), "{}");
+    } finally {
+      await close();
+    }
+    assert.deepEqual(errors, []);
+    for (const name of ["tests/ignore.txt", "assets/.gitkeep"]) {
+      await assert.rejects(fs.stat(path.join(target, name)), { code: "ENOENT" });
+    }
+    assert.equal(await fs.readFile(extra, "utf8"), "local");
+    assert.equal(await fs.readFile(sentinel, "utf8"), "world edit");
+    assert.deepEqual(await fs.readFile(path.join(pack, "CURRENT")), current);
+    await fs.writeFile(path.join(target, "module.json"), JSON.stringify({ ...manifest, id: "different-module" }));
+    await assert.rejects(watchContent({ projectRoot, profile }), /ownership or module ID changed/);
+  });
+}

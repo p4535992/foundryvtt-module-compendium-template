@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added
+
+- Run `npm run check:workflows` to validate the local check and release workflows against the project scripts. These checks also run with `npm test`.
+- Use `npm run watch` or `npm run watch:adventure` after building to update static resources without recompiling compendiums.
+- Run `npm run check:dist` to verify both content profiles in temporary directories.
+
 ## [14.1.4] - 2026-12-19
 
 ### Fixed
