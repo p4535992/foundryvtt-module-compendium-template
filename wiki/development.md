@@ -52,7 +52,7 @@ Stop with Ctrl+C. Rebuild after changing the manifest, JavaScript or profile, or
 ## Start a new module from this repository
 
 1. **Set the identity.** Edit the ID, title, author, description and repository URLs in `src/module.json`. Use the same module ID for the top-level translation key in `src/lang/en.json`. Set the package name in `package.json`, keep its version aligned with the manifest, then run `npm install --package-lock-only`.
-2. **Rename both media roots.** Under both `src/assets/images/custom/` and `src/assets/sounds/custom/`, rename `foundryvtt-module-compendium-template/` to your new module ID. Keep `shared/` for the default collection. If documents already reference media, update their complete paths, including any copies inside Adventure documents. Rebuild and reindex the renamed sources in Moulinette if you use it.
+2. **Keep the media layout.** Use `src/assets/images/shared/` and `src/assets/sounds/shared/` without renaming them when changing the module ID. If documents already reference installed media, update the leading `modules/<module-id>/` namespace in their paths, including embedded Adventure documents. Rebuild and reindex any configured local Moulinette sources if you use it.
 3. **Configure compendiums.** Choose the packs for your module. For each one, match its directory in `packs-src/` to its short ID in `packs[].name`, the directory under `packs/` in `packs[].path`, and the sidebar entry in `packFolders[].packs`. Keep the system suffix aligned with the pack’s `system` field. Set labels and ownership for the GM. If existing documents link to a renamed pack, update their compendium UUIDs, including any copies inside Adventure documents.
 4. **Replace the sample content.** Author one top-level Foundry document per source JSON in `packs-src/<pack-name>/`. File names follow `[MODULE ID]-[TYPE]-[SYSTEM ID]-[OTHER].json`. Use `generic` for documents in a pack shared across systems. For the example scene in an `atlas-library` fork, this gives `atlas-library-scene-generic-the-lantern-landing-LsCrossingMap001.json`. Rename the filename prefix when changing the module ID. Preserve an existing document’s `_id`, `_key` and linked IDs when moving it. New documents can be created in Foundry and extracted with `unpack`. [Full filename rules](authoring.md#name-compendium-json-files)
 5. **Update the README.** Follow the [README guidelines](#readme-guidelines) and replace the sample content, installation and support links.
@@ -67,11 +67,11 @@ These conventions apply to files under `src/`.
 
 ## Where to put media
 
-Replace `<module-id>` with the `id` in `src/module.json`. The two `custom/` paths follow Moulinette’s publisher and pack layout. This template uses the module ID as publisher and `shared` as the collection. Inside it, choose a folder by how Foundry uses the file.
+Use a short, module-independent asset tree. The installed path starts with `modules/<module-id>/`, so repeating the module ID below `assets/` is unnecessary. The default collection is `shared/`; create sibling collections as needed. Inside each collection, choose a folder by how Foundry uses the file.
 
 ```text
 src/assets/
-|-- images/custom/<module-id>/shared/
+|-- images/shared/
 |   |-- actors/    # Portrait on an actor sheet (PC, NPC or creature)
 |   |-- tokens/    # Token image shown on the scene
 |   |-- maps/      # Scene background or battle map
@@ -79,7 +79,7 @@ src/assets/
 |   |-- items/     # Item icons, including equipment and spells
 |   |-- cards/     # Card faces and backs
 |   `-- artwork/   # Journal illustrations, handouts and adventure covers
-`-- sounds/custom/<module-id>/shared/
+`-- sounds/shared/
     |-- ambience/  # Looping background audio, such as rain
     |-- effects/   # One-shot sounds, such as a bell
     `-- music/     # Music tracks
@@ -96,11 +96,20 @@ Use the same base name for an actor's portrait and map token. Keep each image in
 
 If you use Token Variant Art, configure its **Portrait** and **Token** search filters to match the suffixes you use. For example, include `_PRT` in portrait searches and `_TKN` in token searches. [Token Variant Art search filters](https://github.com/Aedif/TokenVariants/wiki/Search-Filters)
 
-With the module ID `atlas-library`, the installed token path is `modules/atlas-library/assets/images/custom/atlas-library/shared/tokens/harbor-guard_TKN.webp`. The actor's JSON belongs in the matching pack, such as `packs-src/actors-pf2e/`. [Media authoring and indexing](authoring.md#organize-media)
+With the module ID `atlas-library`, the installed token path is `modules/atlas-library/assets/images/shared/tokens/harbor-guard_TKN.webp`. The actor's JSON belongs in the matching pack, such as `packs-src/actors-pf2e/`. [Media authoring and indexing](authoring.md#organize-media)
+
+### Migrate media from the former layout
+
+For an existing module that used the old publisher-style tree, move every collection from `src/assets/images/custom/<module-id>/` to `src/assets/images/`, and from `src/assets/sounds/custom/<module-id>/` to `src/assets/sounds/`. Preserve the collection names, role directories and filenames. Check for collisions before moving files.
+
+1. Back up the module source and world, stop Foundry, and export any locally edited compendium databases with the old version before moving media.
+2. In source JSON and any other asset references, replace `modules/<module-id>/assets/images/custom/<module-id>/` with `modules/<module-id>/assets/images/`, and do the same for `sounds/`. Check actor portraits, prototype tokens, items, cards, journals, tiles, scene levels, audio and embedded Adventure documents. Preserve document IDs and compendium UUIDs.
+3. Rebuild both profiles. Development builds preserve existing compiled packs, so explicitly recompile edited packs with `npm run pack -- --pack <name> --force` (add `--profile adventure` for that profile). Update an installed copy rather than leaving obsolete paths in it. Previously imported world documents need their own reference updates; rebuilding the module does not migrate them automatically.
+4. If you use Moulinette, update its local source directories and reindex. Open a test world and verify the actual media links before distributing the new build.
 
 ## Which identifier belongs where?
 
-- **Module ID.** Read `id` from `src/module.json`. It identifies the installed module, supplies the collection namespace, names the folder below each `custom/` directory and prefixes each source JSON filename.
+- **Module ID.** Read `id` from `src/module.json`. It identifies the installed module, supplies the compendium namespace and prefixes each source JSON filename. It is not repeated inside the asset directory.
 - **Media collection.** `shared/` holds files used by any number of scenes or packs. To group another set of media, create a sibling directory beside `shared/`.
 - **Pack name.** Read `packs[].name` from the manifest. For example, `scenes-generic` is the pack displayed as **Locations**.
 - **Scene ID.** Read `_id` in the scene JSON. The sample scene **The Lantern Landing** has the ID `LsCrossingMap001`.

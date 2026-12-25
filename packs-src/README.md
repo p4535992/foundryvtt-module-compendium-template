@@ -12,7 +12,7 @@ The directory name is the pack ID, `<collection>-<system-id>`. Open `cards-dnd5e
 | `items` | Item | `dnd5e`, `pf2e` | Equipment, spells, features or actions supported by that system. |
 | `cards` | Cards | `generic`, `dnd5e`, `pf2e` | Decks, hands and piles. |
 | `macros` | Macro | `generic`, `dnd5e`, `pf2e` | Chat or script macros. Use the shared pack for macros that work across systems. |
-| `playlists` | Playlist | `generic`, `dnd5e`, `pf2e` | Playlists and sound entries. Keep the audio files under `src/assets/sounds/`. |
+| `playlists` | Playlist | `generic`, `dnd5e`, `pf2e` | Playlists and sound entries. Keep the audio files under `src/assets/sounds/shared/` or another named collection. |
 | `tables` | RollTable | `generic`, `dnd5e`, `pf2e` | Encounter, discovery or treasure tables. |
 | `journals` | JournalEntry | `generic` | Example handout with a text page. |
 | `scenes` | Scene | `generic` | Example landing with one scene level. |

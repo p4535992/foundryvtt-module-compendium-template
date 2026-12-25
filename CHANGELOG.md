@@ -8,6 +8,10 @@
 - Use `npm run watch` or `npm run watch:adventure` after building to update static resources without recompiling compendiums.
 - Run `npm run check:dist` to verify both content profiles in temporary directories.
 
+### Changed
+
+- Simplified the media tree to `src/assets/images/shared/` and `src/assets/sounds/shared/`, with optional sibling collections. The installed module path supplies the module ID; the extra publisher directory is no longer needed. Updated authoring and migration guidance, and kept Moulinette indexing optional.
+
 ## [14.1.4] - 2026-12-19
 
 ### Fixed

@@ -54,11 +54,11 @@ In your authoring world, select an unlocked module pack that matches the documen
 
 ## Organize media
 
-Place images in `src/assets/images/custom/<module-id>/<collection>/` and audio in `src/assets/sounds/custom/<module-id>/<collection>/`. This follows Moulinette’s publisher and pack layout. Use the module ID from `src/module.json` and keep `shared` for files used throughout the module. Empty categories contain a tracked `.gitkeep`. [Media directory tree](development.md#where-to-put-media) · [Moulinette local media layout](https://github.com/SvenWerlen/moulinette-core/blob/main/docs/README.md#how-to-bring-my-assets-and-let-moulinette-manage-them)
+Place images in `src/assets/images/<collection>/` and audio in `src/assets/sounds/<collection>/`. Use `shared/` for files used throughout the module; create sibling collections for adventure-specific or other grouped media. The installed module directory already supplies the module ID, so do not repeat it or add a `custom/` wrapper inside the asset tree. Empty categories contain a tracked `.gitkeep`. [Media directory tree and migration](development.md#where-to-put-media)
 
-For example, store `ferry-bell.ogg` in `src/assets/sounds/custom/atlas-library/shared/effects/`. Build the module, then select `modules/atlas-library/assets/sounds/custom/atlas-library/shared/effects/ferry-bell.ogg` in the Foundry playlist. Both profiles preserve that path.
+For example, store `ferry-bell.ogg` in `src/assets/sounds/shared/effects/`. Build the module, then select `modules/atlas-library/assets/sounds/shared/effects/ferry-bell.ogg` in the Foundry playlist. Both profiles preserve that path.
 
-To browse installed media in **Moulinette Media Search**, add the installed collection as a local source and run the index. For example, the two source folders for this module would be `modules/atlas-library/assets/images/custom/atlas-library/shared/` and `modules/atlas-library/assets/sounds/custom/atlas-library/shared/`. [Media Search local source configuration](https://github.com/Moulinette-Craft/moulinette-foundryvtt-module/blob/main/src/ts/collections/config/collection-local-index-config-source.ts)
+**Moulinette Media Search** is optional. Configure the installed collection directories as local index sources and reindex them when files move. The module does not require Moulinette's default publisher/pack directory layout. For an installed module with ID `atlas-library`, the two shared source folders would be `modules/atlas-library/assets/images/shared/` and `modules/atlas-library/assets/sounds/shared/`. [Media Search local source configuration](https://github.com/Moulinette-Craft/moulinette-foundryvtt-module/blob/main/src/ts/collections/config/collection-local-index-config-source.ts)
 
 ## Build a native adventure
 

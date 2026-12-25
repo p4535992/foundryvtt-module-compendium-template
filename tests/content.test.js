@@ -70,8 +70,8 @@ for (const profile of ["compendium", "adventure"]) {
   test(profile + " release includes usable databases and the exact installation manifest", async (t) => {
     const projectRoot = await fixture(t);
     const manifest = await getProfile(profile, projectRoot);
-    const mapPath = `assets/images/custom/${manifest.id}/shared/maps/river-crossing.svg`;
-    const soundPath = `assets/sounds/custom/${manifest.id}/shared/effects/ferry-bell.ogg`;
+    const mapPath = "assets/images/shared/maps/river-crossing.svg";
+    const soundPath = "assets/sounds/shared/effects/ferry-bell.ogg";
     const sound = Buffer.from([0x4f, 0x67, 0x67, 0x53]);
     await fs.writeFile(path.join(projectRoot, "src", soundPath), sound);
     const map = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"/>');
@@ -276,8 +276,8 @@ for (const profile of ["compendium", "adventure"]) {
     }
     try {
       const source = path.join(projectRoot, "src");
-      const file = path.join(source, "assets/example.txt");
-      const copied = path.join(target, "assets/example.txt");
+      const file = path.join(source, "assets/images/shared/maps/example.txt");
+      const copied = path.join(target, "assets/images/shared/maps/example.txt");
       await fs.writeFile(path.join(source, "tests/ignore.txt"), "ignore");
       await fs.writeFile(path.join(source, "assets/.gitkeep"), "");
       await sync(() => fs.writeFile(file, "first"));
@@ -286,6 +286,13 @@ for (const profile of ["compendium", "adventure"]) {
       assert.equal(await fs.readFile(copied, "utf8"), "updated");
       await sync(() => fs.unlink(file));
       await assert.rejects(fs.stat(copied), { code: "ENOENT" });
+      const soundFile = path.join(source, "assets/sounds/shared/effects/example.ogg");
+      const copiedSound = path.join(target, "assets/sounds/shared/effects/example.ogg");
+      const sound = Buffer.from([0x4f, 0x67, 0x67, 0x53]);
+      await sync(() => fs.writeFile(soundFile, sound));
+      assert.deepEqual(await fs.readFile(copiedSound), sound);
+      await sync(() => fs.unlink(soundFile));
+      await assert.rejects(fs.stat(copiedSound), { code: "ENOENT" });
       await sync(() => fs.writeFile(path.join(source, "lang/test.json"), "{}"));
       assert.equal(await fs.readFile(path.join(target, "lang/test.json"), "utf8"), "{}");
     } finally {
